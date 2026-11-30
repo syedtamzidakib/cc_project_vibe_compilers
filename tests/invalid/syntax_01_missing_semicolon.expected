@@ -1,0 +1,8 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+Line 5: Syntax error: unexpected identifier ('y') - check the end of line 4 (missing ';'?)
+Line 7: Syntax error: unexpected ';'
+
+Compilation failed: 0 lexical error(s), 2 syntax error(s), 0 language error(s).
+Later phases were skipped.

@@ -1,0 +1,7 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+Line 6: Syntax error: unexpected end of file - the program ended too early (missing ';' or '}'?)
+
+Compilation failed: 0 lexical error(s), 1 syntax error(s), 0 language error(s).
+Later phases were skipped.

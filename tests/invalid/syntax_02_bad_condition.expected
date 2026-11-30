@@ -1,0 +1,9 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+Line 3: Syntax error: unexpected ')'
+Line 6: Syntax error: unexpected integer literal ('1')
+Line 9: Syntax error: unexpected 'int'
+
+Compilation failed: 0 lexical error(s), 3 syntax error(s), 0 language error(s).
+Later phases were skipped.
