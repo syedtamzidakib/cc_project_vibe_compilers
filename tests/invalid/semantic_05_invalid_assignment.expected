@@ -1,0 +1,41 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int count  (line 2)
+  Declaration: float ratio  (line 3)
+  Declaration: bool flag  (line 4)
+  Assign: count  (line 5)
+    BoolLiteral: true
+  Assign: count  (line 6)
+    BinaryOp: >
+      IntLiteral: 3
+      IntLiteral: 2
+  Assign: count  (line 7)
+    FloatLiteral: 1.5
+  Assign: flag  (line 8)
+    IntLiteral: 1
+  Assign: ratio  (line 9)
+    Identifier: flag
+  Assign: ratio  (line 10)
+    IntLiteral: 10
+
+========== SEMANTIC ANALYSIS ==========
+Line 5: Semantic error: invalid assignment: cannot assign a value of type bool to int variable 'count'
+Line 6: Semantic error: invalid assignment: cannot assign a value of type bool to int variable 'count'
+Line 7: Semantic error: invalid assignment: cannot assign a value of type float to int variable 'count'
+Line 8: Semantic error: invalid assignment: cannot assign a value of type int to bool variable 'flag'
+Line 9: Semantic error: invalid assignment: cannot assign a value of type bool to float variable 'ratio'
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+count        int      global         0      2      count
+ratio        float    global         0      3      ratio
+flag         bool     global         0      4      flag
+
+Compilation failed: 5 semantic error(s).
+No intermediate code was generated.

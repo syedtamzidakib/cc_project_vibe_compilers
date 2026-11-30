@@ -1,0 +1,28 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int x  (line 2)
+  Assign: x  (line 3)
+    BinaryOp: +
+      Identifier: y
+      IntLiteral: 1
+  Assign: z  (line 4)
+    IntLiteral: 5
+  Print  (line 5)
+    Identifier: x
+
+========== SEMANTIC ANALYSIS ==========
+Line 3: Semantic error: undeclared variable: 'y' is used but has not been declared
+Line 4: Semantic error: undeclared variable: 'z' is used but has not been declared
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+x            int      global         0      2      x
+
+Compilation failed: 2 semantic error(s).
+No intermediate code was generated.

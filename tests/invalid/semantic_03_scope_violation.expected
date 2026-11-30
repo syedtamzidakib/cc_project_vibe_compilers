@@ -1,0 +1,56 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int x  (line 2)
+    Initial value:
+      IntLiteral: 5
+  If  (line 3)
+    Condition:
+      BinaryOp: >
+        Identifier: x
+        IntLiteral: 0
+    Then:
+      Block
+        Declaration: int inside  (line 4)
+          Initial value:
+            BinaryOp: *
+              Identifier: x
+              IntLiteral: 2
+        Print  (line 5)
+          Identifier: inside
+  Print  (line 7)
+    Identifier: inside
+  While  (line 8)
+    Condition:
+      BinaryOp: >
+        Identifier: x
+        IntLiteral: 0
+    Body:
+      Block
+        Declaration: int counter  (line 9)
+          Initial value:
+            IntLiteral: 0
+        Assign: x  (line 10)
+          BinaryOp: -
+            Identifier: x
+            IntLiteral: 1
+  Assign: counter  (line 12)
+    IntLiteral: 1
+
+========== SEMANTIC ANALYSIS ==========
+Line 7: Semantic error: scope violation: variable 'inside' is used outside its scope (it was declared at line 4 inside a block that has already ended)
+Line 12: Semantic error: scope violation: variable 'counter' is used outside its scope (it was declared at line 9 inside a block that has already ended)
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+x            int      global         0      2      x
+inside       int      block #1       1      4      inside
+counter      int      block #2       1      9      counter
+
+Compilation failed: 2 semantic error(s).
+No intermediate code was generated.

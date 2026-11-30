@@ -1,0 +1,55 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: bool b  (line 2)
+    Initial value:
+      BinaryOp: +
+        IntLiteral: 5
+        FloatLiteral: 3.2
+  Declaration: int n  (line 3)
+    Initial value:
+      FloatLiteral: 2.5
+  Declaration: float f  (line 4)
+    Initial value:
+      BoolLiteral: true
+  Declaration: int ok  (line 5)
+    Initial value:
+      IntLiteral: 3
+  If  (line 6)
+    Condition:
+      Identifier: ok
+    Then:
+      Block
+        Print  (line 7)
+          Identifier: ok
+  While  (line 9)
+    Condition:
+      BinaryOp: +
+        Identifier: ok
+        IntLiteral: 1
+    Body:
+      Block
+        Assign: ok  (line 10)
+          IntLiteral: 0
+
+========== SEMANTIC ANALYSIS ==========
+Line 2: Semantic error: type mismatch: cannot initialize bool variable 'b' with a value of type float
+Line 3: Semantic error: type mismatch: cannot initialize int variable 'n' with a value of type float
+Line 4: Semantic error: type mismatch: cannot initialize float variable 'f' with a value of type bool
+Line 6: Semantic error: type mismatch: condition of 'if' must be bool, but it is int
+Line 9: Semantic error: type mismatch: condition of 'while' must be bool, but it is int
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+b            bool     global         0      2      b
+n            int      global         0      3      n
+f            float    global         0      4      f
+ok           int      global         0      5      ok
+
+Compilation failed: 5 semantic error(s).
+No intermediate code was generated.

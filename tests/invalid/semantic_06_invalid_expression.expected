@@ -1,0 +1,63 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int a  (line 2)
+    Initial value:
+      IntLiteral: 4
+  Declaration: float f  (line 3)
+    Initial value:
+      FloatLiteral: 2.5
+  Declaration: bool p  (line 4)
+    Initial value:
+      BoolLiteral: true
+  Declaration: bool q  (line 5)
+  Assign: q  (line 6)
+    BinaryOp: &&
+      Identifier: a
+      Identifier: p
+  Assign: q  (line 7)
+    UnaryOp: !
+      Identifier: a
+  Assign: a  (line 8)
+    BinaryOp: +
+      Identifier: p
+      IntLiteral: 1
+  Assign: a  (line 9)
+    BinaryOp: %
+      Identifier: a
+      Identifier: f
+  Assign: q  (line 10)
+    BinaryOp: <
+      Identifier: p
+      BoolLiteral: true
+  Assign: q  (line 11)
+    BinaryOp: ==
+      Identifier: p
+      Identifier: a
+  Assign: f  (line 12)
+    UnaryOp: -
+      Identifier: p
+
+========== SEMANTIC ANALYSIS ==========
+Line 6: Semantic error: invalid expression: logical operator '&&' needs bool operands, but got int and bool
+Line 7: Semantic error: invalid expression: logical operator '!' needs a bool operand, but got int
+Line 8: Semantic error: invalid expression: arithmetic operator '+' cannot be applied to bool and int
+Line 9: Semantic error: invalid expression: operator '%' needs two int operands, but got int and float
+Line 10: Semantic error: invalid expression: relational operator '<' cannot compare bool and bool
+Line 11: Semantic error: invalid expression: operator '==' cannot compare bool with int
+Line 12: Semantic error: invalid expression: unary '-' cannot be applied to bool
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+a            int      global         0      2      a
+f            float    global         0      3      f
+p            bool     global         0      4      p
+q            bool     global         0      5      q
+
+Compilation failed: 7 semantic error(s).
+No intermediate code was generated.

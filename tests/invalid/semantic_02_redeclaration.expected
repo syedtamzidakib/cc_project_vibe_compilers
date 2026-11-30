@@ -1,0 +1,29 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int x  (line 3)
+  Declaration: float y  (line 4)
+  Declaration: bool x  (line 5)
+  Block
+    Declaration: int x  (line 7)
+    Declaration: int y  (line 8)
+    Declaration: float y  (line 9)
+
+========== SEMANTIC ANALYSIS ==========
+Line 5: Semantic error: redeclaration: variable 'x' is already declared in this scope (at line 3)
+Line 9: Semantic error: redeclaration: variable 'y' is already declared in this scope (at line 8)
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+x            int      global         0      3      x
+y            float    global         0      4      y
+x            int      block #1       1      7      x#2
+y            int      block #1       1      8      y#2
+
+Compilation failed: 2 semantic error(s).
+No intermediate code was generated.
