@@ -1,0 +1,11 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+Line 4: Lexical error: invalid character '@'
+Line 4: Syntax error: unexpected integer literal ('3')
+Line 5: Lexical error: invalid character '#'
+Line 5: Syntax error: unexpected integer literal ('2')
+Line 6: Lexical error: invalid character '$'
+
+Compilation failed: 3 lexical error(s), 2 syntax error(s), 0 language error(s).
+Later phases were skipped.

@@ -1,0 +1,7 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+Line 3: Lexical error: unterminated comment (missing */)
+
+Compilation failed: 1 lexical error(s), 0 syntax error(s), 0 language error(s).
+Later phases were skipped.
