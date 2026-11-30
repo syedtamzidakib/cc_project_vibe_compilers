@@ -1,0 +1,133 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int x  (line 3)
+    Initial value:
+      IntLiteral: 1
+  Declaration: int total  (line 4)
+    Initial value:
+      IntLiteral: 0
+  Declaration: float average  (line 5)
+  Declaration: bool done  (line 6)
+    Initial value:
+      BoolLiteral: false
+  Block
+    Declaration: int x  (line 9)
+      Initial value:
+        IntLiteral: 100
+    Assign: total  (line 10)
+      BinaryOp: +
+        Identifier: total
+        Identifier: x
+    Block
+      Declaration: int y  (line 12)
+        Initial value:
+          BinaryOp: *
+            Identifier: x
+            IntLiteral: 2
+      Print  (line 13)
+        Identifier: y
+  While  (line 17)
+    Condition:
+      UnaryOp: !
+        Identifier: done
+    Body:
+      Block
+        Assign: total  (line 18)
+          BinaryOp: +
+            Identifier: total
+            Identifier: x
+        Assign: x  (line 19)
+          BinaryOp: +
+            Identifier: x
+            IntLiteral: 1
+        If  (line 20)
+          Condition:
+            BinaryOp: >
+              Identifier: x
+              IntLiteral: 5
+          Then:
+            Block
+              Assign: done  (line 21)
+                BoolLiteral: true
+  If  (line 25)
+    Condition:
+      BinaryOp: ||
+        BinaryOp: &&
+          BinaryOp: >=
+            Identifier: total
+            IntLiteral: 100
+          BinaryOp: !=
+            Identifier: x
+            IntLiteral: 0
+        BoolLiteral: false
+    Then:
+      Block
+        Assign: average  (line 26)
+          BinaryOp: /
+            Identifier: total
+            FloatLiteral: 2.0
+        Print  (line 27)
+          Identifier: average
+    Else:
+      Print  (line 29)
+        Identifier: total
+  Print  (line 31)
+    Identifier: x
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+x            int      global         0      3      x
+total        int      global         0      4      total
+average      float    global         0      5      average
+done         bool     global         0      6      done
+x            int      block #1       1      9      x#2
+y            int      block #2       2      12     y
+
+========== THREE ADDRESS CODE ==========
+    x = 1
+    total = 0
+    done = false
+    x#2 = 100
+    t1 = total + x#2
+    total = t1
+    t2 = x#2 * 2
+    y = t2
+    print y
+L1:
+    t3 = ! done
+    ifFalse t3 goto L2
+    t4 = total + x
+    total = t4
+    t5 = x + 1
+    x = t5
+    t6 = x > 5
+    ifFalse t6 goto L3
+    done = true
+L3:
+    goto L1
+L2:
+    t7 = total >= 100
+    t8 = x != 0
+    t9 = t7 && t8
+    t10 = t9 || false
+    ifFalse t10 goto L4
+    t11 = (float) total
+    t12 = t11 / 2.0
+    average = t12
+    print average
+    goto L5
+L4:
+    print total
+L5:
+    print x
+
+Compilation successful.

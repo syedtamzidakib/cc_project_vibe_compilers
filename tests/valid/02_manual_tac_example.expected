@@ -1,0 +1,39 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int a  (line 2)
+  Declaration: int b  (line 3)
+  Declaration: int c  (line 4)
+  Assign: a  (line 5)
+    IntLiteral: 5
+  Assign: b  (line 6)
+    IntLiteral: 10
+  Assign: c  (line 7)
+    BinaryOp: +
+      Identifier: a
+      BinaryOp: *
+        Identifier: b
+        IntLiteral: 2
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+a            int      global         0      2      a
+b            int      global         0      3      b
+c            int      global         0      4      c
+
+========== THREE ADDRESS CODE ==========
+    a = 5
+    b = 10
+    t1 = b * 2
+    t2 = a + t1
+    c = t2
+
+Compilation successful.

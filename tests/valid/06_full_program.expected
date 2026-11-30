@@ -1,0 +1,229 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int n  (line 6)
+    Initial value:
+      IntLiteral: 6
+  Declaration: int factorial  (line 7)
+    Initial value:
+      IntLiteral: 1
+  Declaration: int i  (line 8)
+    Initial value:
+      IntLiteral: 1
+  Declaration: int even_sum  (line 9)
+    Initial value:
+      IntLiteral: 0
+  Declaration: float mean  (line 10)
+  Declaration: bool found  (line 11)
+    Initial value:
+      BoolLiteral: false
+  While  (line 14)
+    Condition:
+      BinaryOp: <=
+        Identifier: i
+        Identifier: n
+    Body:
+      Block
+        Assign: factorial  (line 15)
+          BinaryOp: *
+            Identifier: factorial
+            Identifier: i
+        Assign: i  (line 16)
+          BinaryOp: +
+            Identifier: i
+            IntLiteral: 1
+  Print  (line 18)
+    Identifier: factorial
+  Assign: i  (line 21)
+    IntLiteral: 1
+  While  (line 22)
+    Condition:
+      BinaryOp: &&
+        BinaryOp: <=
+          Identifier: i
+          Identifier: n
+        UnaryOp: !
+          Identifier: found
+    Body:
+      Block
+        If  (line 23)
+          Condition:
+            BinaryOp: ==
+              BinaryOp: %
+                Identifier: i
+                IntLiteral: 2
+              IntLiteral: 0
+          Then:
+            Block
+              Assign: even_sum  (line 24)
+                BinaryOp: +
+                  Identifier: even_sum
+                  Identifier: i
+        If  (line 26)
+          Condition:
+            BinaryOp: ==
+              BinaryOp: %
+                Identifier: i
+                IntLiteral: 5
+              IntLiteral: 0
+          Then:
+            Block
+              Assign: found  (line 27)
+                BoolLiteral: true
+        Assign: i  (line 29)
+          BinaryOp: +
+            Identifier: i
+            IntLiteral: 1
+  Print  (line 31)
+    Identifier: even_sum
+  Print  (line 32)
+    Identifier: found
+  Block
+    Declaration: int count  (line 36)
+      Initial value:
+        BinaryOp: /
+          Identifier: n
+          IntLiteral: 2
+    If  (line 37)
+      Condition:
+        BinaryOp: !=
+          Identifier: count
+          IntLiteral: 0
+      Then:
+        Block
+          Assign: mean  (line 38)
+            BinaryOp: /
+              Identifier: even_sum
+              BinaryOp: *
+                Identifier: count
+                FloatLiteral: 1.0
+      Else:
+        Block
+          Assign: mean  (line 40)
+            FloatLiteral: 0.0
+    Print  (line 42)
+      Identifier: mean
+  Block
+    Declaration: int row  (line 47)
+      Initial value:
+        IntLiteral: 3
+    While  (line 48)
+      Condition:
+        BinaryOp: >
+          Identifier: row
+          IntLiteral: 0
+      Body:
+        Block
+          Declaration: int col  (line 49)
+            Initial value:
+              Identifier: row
+          While  (line 50)
+            Condition:
+              BinaryOp: >
+                Identifier: col
+                IntLiteral: 0
+            Body:
+              Block
+                Print  (line 51)
+                  Identifier: col
+                Assign: col  (line 52)
+                  BinaryOp: -
+                    Identifier: col
+                    IntLiteral: 1
+          Assign: row  (line 54)
+            BinaryOp: -
+              Identifier: row
+              IntLiteral: 1
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+n            int      global         0      6      n
+factorial    int      global         0      7      factorial
+i            int      global         0      8      i
+even_sum     int      global         0      9      even_sum
+mean         float    global         0      10     mean
+found        bool     global         0      11     found
+count        int      block #5       1      36     count
+row          int      block #8       1      47     row
+col          int      block #9       2      49     col
+
+========== THREE ADDRESS CODE ==========
+    n = 6
+    factorial = 1
+    i = 1
+    even_sum = 0
+    found = false
+L1:
+    t1 = i <= n
+    ifFalse t1 goto L2
+    t2 = factorial * i
+    factorial = t2
+    t3 = i + 1
+    i = t3
+    goto L1
+L2:
+    print factorial
+    i = 1
+L3:
+    t4 = i <= n
+    t5 = ! found
+    t6 = t4 && t5
+    ifFalse t6 goto L4
+    t7 = i % 2
+    t8 = t7 == 0
+    ifFalse t8 goto L5
+    t9 = even_sum + i
+    even_sum = t9
+L5:
+    t10 = i % 5
+    t11 = t10 == 0
+    ifFalse t11 goto L6
+    found = true
+L6:
+    t12 = i + 1
+    i = t12
+    goto L3
+L4:
+    print even_sum
+    print found
+    t13 = n / 2
+    count = t13
+    t14 = count != 0
+    ifFalse t14 goto L7
+    t15 = (float) count
+    t16 = t15 * 1.0
+    t17 = (float) even_sum
+    t18 = t17 / t16
+    mean = t18
+    goto L8
+L7:
+    mean = 0.0
+L8:
+    print mean
+    row = 3
+L9:
+    t19 = row > 0
+    ifFalse t19 goto L10
+    col = row
+L11:
+    t20 = col > 0
+    ifFalse t20 goto L12
+    print col
+    t21 = col - 1
+    col = t21
+    goto L11
+L12:
+    t22 = row - 1
+    row = t22
+    goto L9
+L10:
+
+Compilation successful.

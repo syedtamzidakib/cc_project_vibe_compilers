@@ -1,0 +1,114 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int a  (line 2)
+    Initial value:
+      IntLiteral: 7
+  Declaration: int b  (line 3)
+    Initial value:
+      IntLiteral: 3
+  Declaration: float f  (line 4)
+  Declaration: bool p  (line 5)
+  Declaration: bool q  (line 6)
+    Initial value:
+      BoolLiteral: true
+  Assign: f  (line 8)
+    BinaryOp: +
+      BinaryOp: /
+        Identifier: a
+        Identifier: b
+      FloatLiteral: 1.5
+  Assign: f  (line 9)
+    IntLiteral: 2
+  Assign: a  (line 10)
+    BinaryOp: %
+      BinaryOp: *
+        BinaryOp: +
+          Identifier: a
+          Identifier: b
+        BinaryOp: -
+          Identifier: a
+          Identifier: b
+      IntLiteral: 4
+  Assign: a  (line 11)
+    BinaryOp: +
+      UnaryOp: -
+        Identifier: a
+      UnaryOp: -
+        BinaryOp: *
+          Identifier: b
+          IntLiteral: 2
+  Assign: p  (line 12)
+    BinaryOp: ||
+      BinaryOp: <
+        Identifier: a
+        Identifier: b
+      BinaryOp: &&
+        UnaryOp: !
+          Identifier: q
+        BinaryOp: <=
+          Identifier: b
+          IntLiteral: 10
+  Assign: p  (line 13)
+    BinaryOp: ==
+      BinaryOp: >
+        Identifier: f
+        FloatLiteral: 1.0
+      Identifier: q
+  Print  (line 14)
+    Identifier: a
+  Print  (line 15)
+    Identifier: f
+  Print  (line 16)
+    Identifier: p
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+a            int      global         0      2      a
+b            int      global         0      3      b
+f            float    global         0      4      f
+p            bool     global         0      5      p
+q            bool     global         0      6      q
+
+========== THREE ADDRESS CODE ==========
+    a = 7
+    b = 3
+    q = true
+    t1 = a / b
+    t2 = (float) t1
+    t3 = t2 + 1.5
+    f = t3
+    t4 = (float) 2
+    f = t4
+    t5 = a + b
+    t6 = a - b
+    t7 = t5 * t6
+    t8 = t7 % 4
+    a = t8
+    t9 = uminus a
+    t10 = b * 2
+    t11 = uminus t10
+    t12 = t9 + t11
+    a = t12
+    t13 = a < b
+    t14 = ! q
+    t15 = b <= 10
+    t16 = t14 && t15
+    t17 = t13 || t16
+    p = t17
+    t18 = f > 1.0
+    t19 = t18 == q
+    p = t19
+    print a
+    print f
+    print p
+
+Compilation successful.

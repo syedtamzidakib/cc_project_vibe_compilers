@@ -1,0 +1,114 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int n  (line 3)
+    Initial value:
+      IntLiteral: 15
+  Declaration: int grade  (line 4)
+  If  (line 6)
+    Condition:
+      BinaryOp: >
+        Identifier: n
+        IntLiteral: 10
+    Then:
+      If  (line 7)
+        Condition:
+          BinaryOp: >
+            Identifier: n
+            IntLiteral: 20
+        Then:
+          Assign: grade  (line 8)
+            IntLiteral: 3
+        Else:
+          Assign: grade  (line 10)
+            IntLiteral: 2
+  If  (line 12)
+    Condition:
+      BinaryOp: ==
+        BinaryOp: %
+          Identifier: n
+          IntLiteral: 2
+        IntLiteral: 0
+    Then:
+      Print  (line 13)
+        IntLiteral: 0
+    Else:
+      If  (line 14)
+        Condition:
+          BinaryOp: ==
+            BinaryOp: %
+              Identifier: n
+              IntLiteral: 3
+            IntLiteral: 0
+        Then:
+          Print  (line 15)
+            IntLiteral: 3
+        Else:
+          Print  (line 17)
+            IntLiteral: 1
+  While  (line 19)
+    Condition:
+      BinaryOp: >
+        Identifier: n
+        IntLiteral: 0
+    Body:
+      Assign: n  (line 20)
+        BinaryOp: -
+          Identifier: n
+          IntLiteral: 4
+  Print  (line 21)
+    Identifier: n
+  Print  (line 22)
+    Identifier: grade
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+n            int      global         0      3      n
+grade        int      global         0      4      grade
+
+========== THREE ADDRESS CODE ==========
+    n = 15
+    t1 = n > 10
+    ifFalse t1 goto L1
+    t2 = n > 20
+    ifFalse t2 goto L2
+    grade = 3
+    goto L3
+L2:
+    grade = 2
+L3:
+L1:
+    t3 = n % 2
+    t4 = t3 == 0
+    ifFalse t4 goto L4
+    print 0
+    goto L5
+L4:
+    t5 = n % 3
+    t6 = t5 == 0
+    ifFalse t6 goto L6
+    print 3
+    goto L7
+L6:
+    print 1
+L7:
+L5:
+L8:
+    t7 = n > 0
+    ifFalse t7 goto L9
+    t8 = n - 4
+    n = t8
+    goto L8
+L9:
+    print n
+    print grade
+
+Compilation successful.
