@@ -1,0 +1,45 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int i  (line 2)
+    Initial value:
+      IntLiteral: 0
+  While  (line 3)
+    Condition:
+      BoolLiteral: true
+    Body:
+      Block
+        Assign: i  (line 3)
+          BinaryOp: +
+            Identifier: i
+            IntLiteral: 1
+  Print  (line 4)
+    Identifier: i
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+i            int      global         0      2      i
+
+========== THREE ADDRESS CODE ==========
+    i = 0
+L1:
+    ifFalse true goto L2
+    t1 = i + 1
+    i = t1
+    goto L1
+L2:
+    print i
+
+Compilation successful.
+
+========== PROGRAM OUTPUT ==========
+========== END OF OUTPUT ==========
+Runtime error at line 3: the program ran too long (more than 5,000,000 steps) - is there an endless loop?

@@ -1,0 +1,60 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int n  (line 3)
+    Initial value:
+      IntLiteral: 5
+  Declaration: int result  (line 4)
+    Initial value:
+      IntLiteral: 1
+  While  (line 5)
+    Condition:
+      BinaryOp: >
+        Identifier: n
+        IntLiteral: 1
+    Body:
+      Block
+        Assign: result  (line 6)
+          BinaryOp: *
+            Identifier: result
+            Identifier: n
+        Assign: n  (line 7)
+          BinaryOp: -
+            Identifier: n
+            IntLiteral: 1
+  Print  (line 9)
+    Identifier: result
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+n            int      global         0      3      n
+result       int      global         0      4      result
+
+========== THREE ADDRESS CODE ==========
+    n = 5
+    result = 1
+L1:
+    t1 = n > 1
+    ifFalse t1 goto L2
+    t2 = result * n
+    result = t2
+    t3 = n - 1
+    n = t3
+    goto L1
+L2:
+    print result
+
+Compilation successful.
+
+========== PROGRAM OUTPUT ==========
+120
+========== END OF OUTPUT ==========
+Program finished normally.
