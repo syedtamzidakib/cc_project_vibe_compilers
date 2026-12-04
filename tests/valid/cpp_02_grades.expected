@@ -1,0 +1,90 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C++
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int mark  (line 2)
+    Initial value:
+      IntLiteral: 72
+  Declaration: float bonus  (line 3)
+    Initial value:
+      FloatLiteral: 2.5
+  Declaration: bool passed  (line 4)
+    Initial value:
+      BinaryOp: >=
+        Identifier: mark
+        IntLiteral: 40
+  If  (line 6)
+    Condition:
+      BinaryOp: >=
+        Identifier: mark
+        IntLiteral: 80
+    Then:
+      Print  (line 7)
+        String: "A"
+        Newline
+    Else:
+      If  (line 8)
+        Condition:
+          BinaryOp: >=
+            Identifier: mark
+            IntLiteral: 60
+        Then:
+          Print  (line 9)
+            String: "B"
+            Newline
+        Else:
+          Print  (line 11)
+            String: "C"
+            Newline
+  Print  (line 13)
+    String: "Passed: "
+    Identifier: passed
+    String: ", with bonus: "
+    BinaryOp: +
+      Identifier: mark
+      Identifier: bonus
+    Newline
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+mark         int      global         0      2      mark
+bonus        float    global         0      3      bonus
+passed       bool     global         0      4      passed
+
+========== THREE ADDRESS CODE ==========
+    mark = 72
+    bonus = 2.5
+    t1 = mark >= 40
+    passed = t1
+    t2 = mark >= 80
+    ifFalse t2 goto L1
+    print "A"
+    print "\n"
+    goto L2
+L1:
+    t3 = mark >= 60
+    ifFalse t3 goto L3
+    print "B"
+    print "\n"
+    goto L4
+L3:
+    print "C"
+    print "\n"
+L4:
+L2:
+    print "Passed: "
+    print passed
+    print ", with bonus: "
+    t4 = (float) mark
+    t5 = t4 + bonus
+    print t5
+    print "\n"
+
+Compilation successful.

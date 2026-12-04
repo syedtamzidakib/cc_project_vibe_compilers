@@ -1,0 +1,81 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int n  (line 2)
+    Initial value:
+      IntLiteral: 5
+  Declaration: int i  (line 3)
+    Initial value:
+      IntLiteral: 1
+  Declaration: int sum  (line 4)
+    Initial value:
+      IntLiteral: 0
+  Declaration: float average  (line 5)
+  While  (line 7)
+    Condition:
+      BinaryOp: <=
+        Identifier: i
+        Identifier: n
+    Body:
+      Block
+        Assign: sum  (line 8)
+          BinaryOp: +
+            Identifier: sum
+            Identifier: i
+        Assign: i  (line 9)
+          BinaryOp: +
+            Identifier: i
+            IntLiteral: 1
+  Assign: average  (line 11)
+    BinaryOp: /
+      Identifier: sum
+      BinaryOp: *
+        Identifier: n
+        FloatLiteral: 1.0
+  Print  (line 13)
+    Format: "Sum and average:\n"
+  Print  (line 14)
+    Format: "%d\n"
+    Identifier: sum
+  Print  (line 15)
+    Format: "%f\n"
+    Identifier: average
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+n            int      global         0      2      n
+i            int      global         0      3      i
+sum          int      global         0      4      sum
+average      float    global         0      5      average
+
+========== THREE ADDRESS CODE ==========
+    n = 5
+    i = 1
+    sum = 0
+L1:
+    t1 = i <= n
+    ifFalse t1 goto L2
+    t2 = sum + i
+    sum = t2
+    t3 = i + 1
+    i = t3
+    goto L1
+L2:
+    t4 = (float) n
+    t5 = t4 * 1.0
+    t6 = (float) sum
+    t7 = t6 / t5
+    average = t7
+    print "Sum and average:\n"
+    print "%d\n", sum
+    print "%f\n", average
+
+Compilation successful.

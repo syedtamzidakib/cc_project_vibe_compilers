@@ -1,0 +1,9 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+Line 2: Lexical error: invalid character '#'
+Line 2: Syntax error: unexpected '<', expecting '='
+Line 5: Syntax error: unexpected '}' - check the end of line 4 (missing ';'?)
+
+Compilation failed: 1 lexical error(s), 2 syntax error(s), 0 language error(s).
+Later phases were skipped.

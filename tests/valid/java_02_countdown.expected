@@ -1,0 +1,69 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: Java
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int n  (line 2)
+    Initial value:
+      IntLiteral: 3
+  Declaration: double half  (line 3)
+    Initial value:
+      BinaryOp: /
+        Identifier: n
+        FloatLiteral: 2.0
+  While  (line 4)
+    Condition:
+      BinaryOp: >
+        Identifier: n
+        IntLiteral: 0
+    Body:
+      Block
+        Print  (line 5)
+          Identifier: n
+        Print  (line 6)
+          String: " "
+        Assign: n  (line 7)
+          BinaryOp: -
+            Identifier: n
+            IntLiteral: 1
+  Print  (line 9)
+    Newline
+  Print  (line 10)
+    String: "Half of three:"
+    Newline
+  Print  (line 11)
+    Identifier: half
+    Newline
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+n            int      global         0      2      n
+half         double   global         0      3      half
+
+========== THREE ADDRESS CODE ==========
+    n = 3
+    t1 = (double) n
+    t2 = t1 / 2.0
+    half = t2
+L1:
+    t3 = n > 0
+    ifFalse t3 goto L2
+    print n
+    print " "
+    t4 = n - 1
+    n = t4
+    goto L1
+L2:
+    print "\n"
+    print "Half of three:"
+    print "\n"
+    print half
+    print "\n"
+
+Compilation successful.

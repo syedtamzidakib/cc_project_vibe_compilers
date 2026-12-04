@@ -1,0 +1,9 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C++
+Line 2: Language error: the type 'double' is not part of C++ (it belongs to Java)
+Line 3: Language error: the type 'boolean' is not part of C++ (it belongs to Java)
+
+Compilation failed: 0 lexical error(s), 0 syntax error(s), 2 language error(s).
+Hint: this code mixes constructs from different languages.
+Later phases were skipped.
