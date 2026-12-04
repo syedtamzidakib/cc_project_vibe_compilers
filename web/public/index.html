@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Compilers — C · C++ · Java · MiniLang</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">VC</div>
+      <div>
+        <h1>Vibe Compilers</h1>
+        <p class="subtitle">Flex + Bison · one lexer, one parser, four languages → Three Address Code</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="segmented" role="radiogroup" aria-label="Language" id="language-buttons">
+        <button type="button" role="radio" data-lang="mini">MiniLang</button>
+        <button type="button" role="radio" data-lang="c">C</button>
+        <button type="button" role="radio" data-lang="cpp">C++</button>
+        <button type="button" role="radio" data-lang="java">Java</button>
+      </div>
+      <label class="select-wrap">
+        <span class="visually-hidden">Load an example</span>
+        <select id="example-select">
+          <option value="">Load example…</option>
+        </select>
+      </label>
+      <button type="button" id="compile-button" class="primary" title="Compile and run (Ctrl+Enter)">
+        <span aria-hidden="true">▶</span><span>Run</span><kbd>Ctrl ↵</kbd>
+      </button>
+    </div>
+  </header>
+
+  <nav class="pipeline" aria-label="Compiler phases" id="pipeline">
+    <div class="stage" data-stage="lexical"><span class="dot"></span>Lexer<small>Flex</small></div>
+    <div class="arrow">→</div>
+    <div class="stage" data-stage="syntax"><span class="dot"></span>Parser<small>Bison</small></div>
+    <div class="arrow">→</div>
+    <div class="stage" data-stage="language"><span class="dot"></span>Language check<small>C / C++ / Java</small></div>
+    <div class="arrow">→</div>
+    <div class="stage" data-stage="semantic"><span class="dot"></span>Semantic<small>scopes + types</small></div>
+    <div class="arrow">→</div>
+    <div class="stage" data-stage="tac"><span class="dot"></span>TAC<small>intermediate code</small></div>
+    <div class="arrow">→</div>
+    <div class="stage" data-stage="run"><span class="dot"></span>Run<small>program output</small></div>
+  </nav>
+
+  <main class="workspace">
+    <section class="pane editor-pane" aria-label="Source code">
+      <div class="pane-header">
+        <span class="file-tab" id="file-name">program.mc</span>
+        <span class="hint-text">Switching the language keeps your code — try compiling C code as C++.</span>
+      </div>
+      <div class="editor" id="editor">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <div class="code-area">
+          <div class="line-marks" id="line-marks" aria-hidden="true"></div>
+          <pre class="highlight" id="highlight" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"
+                    aria-label="Program source code"></textarea>
+        </div>
+      </div>
+
+      <div class="terminal" aria-label="Terminal">
+        <div class="terminal-header">
+          <span class="terminal-title"><span class="terminal-icon" aria-hidden="true">&gt;_</span>Terminal</span>
+          <span class="terminal-state" id="terminal-state"></span>
+          <button type="button" class="terminal-clear" id="terminal-clear">Clear</button>
+        </div>
+        <pre class="terminal-body" id="terminal" aria-live="polite"></pre>
+      </div>
+    </section>
+
+    <section class="pane output-pane" aria-label="Compiler output">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="problems" class="active">Problems <span class="count" id="problem-count">0</span></button>
+        <button role="tab" data-tab="tokens">Tokens</button>
+        <button role="tab" data-tab="ast">AST</button>
+        <button role="tab" data-tab="symbols">Symbol table</button>
+        <button role="tab" data-tab="tac">TAC</button>
+        <button role="tab" data-tab="console">Console</button>
+      </div>
+      <div class="tab-body" id="tab-problems"></div>
+      <div class="tab-body" id="tab-tokens" hidden></div>
+      <div class="tab-body" id="tab-ast" hidden></div>
+      <div class="tab-body" id="tab-symbols" hidden></div>
+      <div class="tab-body" id="tab-tac" hidden></div>
+      <div class="tab-body" id="tab-console" hidden></div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status-language">MiniLang</span>
+    <span id="status-position">Ln 1, Col 1</span>
+    <span id="status-result" class="status-result">Not compiled yet</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
