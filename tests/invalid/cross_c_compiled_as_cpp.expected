@@ -1,0 +1,9 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C++
+Line 17: Language error: printf() is not part of C++ (it belongs to C). In C++, print with: cout << x << endl;
+Line 19: Language error: printf() is not part of C++ (it belongs to C). In C++, print with: cout << x << endl;
+
+Compilation failed: 0 lexical error(s), 0 syntax error(s), 2 language error(s).
+Hint: this code looks like C, but the selected language is C++.
+Later phases were skipped.

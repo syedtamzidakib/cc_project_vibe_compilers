@@ -1,0 +1,10 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+Line 5: Language error: the type 'boolean' is not part of C (it belongs to Java)
+Line 17: Language error: System.out.println() is not part of C (it belongs to Java). In C, print with: printf("%d\n", x);
+Line 19: Language error: System.out.println() is not part of C (it belongs to Java). In C, print with: printf("%d\n", x);
+
+Compilation failed: 0 lexical error(s), 0 syntax error(s), 3 language error(s).
+Hint: this code looks like Java, but the selected language is C.
+Later phases were skipped.

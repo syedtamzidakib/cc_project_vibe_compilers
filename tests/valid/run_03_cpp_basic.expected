@@ -1,0 +1,128 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C++
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int a  (line 2)
+    Initial value:
+      IntLiteral: 10
+  Declaration: int b  (line 3)
+    Initial value:
+      IntLiteral: 3
+  Declaration: float price  (line 4)
+    Initial value:
+      FloatLiteral: 2.5
+  Declaration: bool isBig  (line 5)
+    Initial value:
+      BinaryOp: >
+        Identifier: a
+        Identifier: b
+  Declaration: int sum  (line 7)
+    Initial value:
+      BinaryOp: +
+        Identifier: a
+        Identifier: b
+  Print  (line 8)
+    String: "Sum: "
+    Identifier: sum
+    Newline
+  Print  (line 9)
+    String: "Total price: "
+    BinaryOp: *
+      Identifier: price
+      Identifier: a
+    Newline
+  If  (line 11)
+    Condition:
+      Identifier: isBig
+    Then:
+      Block
+        Print  (line 12)
+          String: "a is bigger than b"
+          Newline
+    Else:
+      Block
+        Print  (line 14)
+          String: "a is not bigger than b"
+          Newline
+  Declaration: int i  (line 17)
+    Initial value:
+      IntLiteral: 1
+  While  (line 18)
+    Condition:
+      BinaryOp: <=
+        Identifier: i
+        IntLiteral: 5
+    Body:
+      Block
+        Print  (line 19)
+          Identifier: i
+          Newline
+        Assign: i  (line 20)
+          BinaryOp: +
+            Identifier: i
+            IntLiteral: 1
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+a            int      global         0      2      a
+b            int      global         0      3      b
+price        float    global         0      4      price
+isBig        bool     global         0      5      isBig
+sum          int      global         0      7      sum
+i            int      global         0      17     i
+
+========== THREE ADDRESS CODE ==========
+    a = 10
+    b = 3
+    price = 2.5
+    t1 = a > b
+    isBig = t1
+    t2 = a + b
+    sum = t2
+    print "Sum: "
+    print sum
+    print "\n"
+    print "Total price: "
+    t3 = (float) a
+    t4 = price * t3
+    print t4
+    print "\n"
+    ifFalse isBig goto L1
+    print "a is bigger than b"
+    print "\n"
+    goto L2
+L1:
+    print "a is not bigger than b"
+    print "\n"
+L2:
+    i = 1
+L3:
+    t5 = i <= 5
+    ifFalse t5 goto L4
+    print i
+    print "\n"
+    t6 = i + 1
+    i = t6
+    goto L3
+L4:
+
+Compilation successful.
+
+========== PROGRAM OUTPUT ==========
+Sum: 13
+Total price: 25
+a is bigger than b
+1
+2
+3
+4
+5
+========== END OF OUTPUT ==========
+Program finished normally.

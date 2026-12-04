@@ -1,0 +1,10 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: Java
+Line 5: Language error: the type 'bool' is not part of Java (it belongs to MiniLang / C / C++)
+Line 17: Language error: cout is not part of Java (it belongs to C++). In Java, print with: System.out.println(x);
+Line 19: Language error: cout is not part of Java (it belongs to C++). In Java, print with: System.out.println(x);
+
+Compilation failed: 0 lexical error(s), 0 syntax error(s), 3 language error(s).
+Hint: this code looks like C++, but the selected language is Java.
+Later phases were skipped.

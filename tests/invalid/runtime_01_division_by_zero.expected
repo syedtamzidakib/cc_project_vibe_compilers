@@ -1,0 +1,63 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int x  (line 2)
+    Initial value:
+      IntLiteral: 0
+  Print  (line 3)
+    Format: "before\n"
+  If  (line 4)
+    Condition:
+      BinaryOp: &&
+        BinaryOp: !=
+          Identifier: x
+          IntLiteral: 0
+        BinaryOp: >
+          BinaryOp: /
+            IntLiteral: 10
+            Identifier: x
+          IntLiteral: 1
+    Then:
+      Block
+        Print  (line 4)
+          Format: "never\n"
+  Print  (line 5)
+    Format: "%d\n"
+    BinaryOp: /
+      IntLiteral: 10
+      Identifier: x
+  Print  (line 6)
+    Format: "after\n"
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+x            int      global         0      2      x
+
+========== THREE ADDRESS CODE ==========
+    x = 0
+    print "before\n"
+    t1 = x != 0
+    t2 = 10 / x
+    t3 = t2 > 1
+    t4 = t1 && t3
+    ifFalse t4 goto L1
+    print "never\n"
+L1:
+    t5 = 10 / x
+    print "%d\n", t5
+    print "after\n"
+
+Compilation successful.
+
+========== PROGRAM OUTPUT ==========
+before
+========== END OF OUTPUT ==========
+Runtime error at line 5: division by zero
