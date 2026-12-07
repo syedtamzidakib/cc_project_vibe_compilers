@@ -1,8 +1,8 @@
 # Project Report — Vibe Compilers: a Mini Language Compiler using Flex and Bison
 
 **Course:** Compiler Construction Lab · **Department of CSE, Metropolitan University, Bangladesh**
-**Team:** `[Name 1] ([ID])`, `[Name 2] ([ID])`, `[Name 3] ([ID])`
-**Repository:** `[GitHub URL]`
+**Team:** `Syed Tamzid Akib (232-115-148)`, `Abdur Rahim Armaan (232-115-157)`, `Anjum Tabassum Anta (232-115-102)`
+**Repository:** `https://github.com/syedtamzidakib/cc_project_vibe_compilers`
 
 ---
 
@@ -436,7 +436,6 @@ The C/C++/Java modes cover only the manual's §5 features: no `#include`, `main(
 | **Wrong-language code gave useless syntax errors** in a first design with one grammar per language. | Accept the union of all languages in one grammar and check each construct in the language checker. |
 | **Misleading "missing ';'?" hint** when Bison already knew it expected `}`. | Hint only added when the message has no "expecting" list or the list contains `';'`. |
 
-`[Add any further challenges your team met while studying, testing or presenting.]`
 
 ## 12. Testing
 
@@ -462,7 +461,6 @@ Tests live in `tests/valid/` (must compile, exit code 0) and `tests/invalid/` (m
 | `invalid/semantic_04_type_mismatch` | wrong initial values, non-bool conditions | PASS — 5 errors |
 | `invalid/semantic_05_invalid_assignment` | wrong assigned types; int→float allowed | PASS — 5 errors |
 | `invalid/semantic_06_invalid_expression` | wrong operand types for each operator group | PASS — 7 errors |
-
 | `valid/c_01_sample`, `c_02_average` | C: manual sample, printf formats | PASS |
 | `valid/cpp_01_sample`, `cpp_02_grades` | C++: cout with strings and endl, else-if chain, mixed types | PASS |
 | `valid/java_01_sample`, `java_02_countdown` | Java: `double`, `boolean`, print/println | PASS |
@@ -480,7 +478,7 @@ Tests live in `tests/valid/` (must compile, exit code 0) and `tests/invalid/` (m
 | `invalid/runtime_02_endless_loop` | `while (true)` | PASS — stopped after 5,000,000 steps |
 | `invalid/runtime_03_too_much_output` | prints in an endless loop | PASS — stopped after 100,000 characters of output |
 
-**Result: 43 / 43 tests passed** (Windows 11, gcc 16.2, win_flex 2.6.4, win_bison 3.8.2).
+**Result: 43 / 43 tests passed (Windows 11, MinGW.org GCC 9.2.0, win_flex 2.6.4, win_bison 3.8.2).
 
 The web version was tested in a browser: compiling each example, switching C code to C++ (3 language errors, hint shown, lines marked), editing code and compiling with Ctrl+Enter, the AST/Symbol/TAC tabs, and the server API with empty code, an unknown language, an over-sized program and path-traversal URLs (all rejected or handled).
 
