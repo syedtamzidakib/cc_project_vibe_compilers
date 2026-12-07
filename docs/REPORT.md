@@ -497,7 +497,7 @@ Additional checks run by hand: empty file, file with only comments, missing inpu
 
 The project produced a complete compiler front-end in which every phase depends on the previous one: the lexer feeds the parser, the parser builds the AST, the semantic analyzer checks and annotates the AST using the symbol table, and the TAC generator relies on those annotations (types for conversions, unique names for shadowed variables). Building the phases together showed why each design choice matters — for example, operator precedence in the grammar directly determines the order of TAC instructions, and keeping closed scopes in the symbol table is what makes a precise "scope violation" message possible. A compiler that rejects wrong programs with clear messages turned out to require as much design as one that accepts correct programs.
 
-`[Each member: add a few sentences on what you personally learned.]`
+`As beginners, semantic analysis was the hardest part for us because we had to track scopes, check types, and write clear error messages all at once without letting one mistake trigger a chain of messy errors. Connecting the phases showed us how much each step depends on the previous one—grammar rules shape the AST, which sets the TAC order, and keeping closed scopes in the symbol table lets us report true scope violations. Next time, we would plan for edge cases like error recovery, shadowed variable names, and Windows build quirks from the start instead of fixing them late in testing.`
 
 ## 14. References
 
