@@ -26,9 +26,9 @@ source → Lexer (Flex) → tokens → Parser (Bison) → AST → Language check
 
 | Member | Student ID | Main responsibility |
 |---|---|---|
-| `[Name 1]` | `[ID]` | Lexer + Parser |
-| `[Name 2]` | `[ID]` | AST + Symbol Table + Language checker |
-| `[Name 3]` | `[ID]` | Semantic Analysis + TAC + Web version |
+| `Syed Tamzid Akib` | `(232-115-148)` | Lexer + Parser |
+| `Abdur Rahim Armaan` | `(232-115-157)` | AST + Symbol Table + Language checker |
+| `Anjum Tabassum Anta` | `(232-115-102)` | Semantic Analysis + TAC + Web version |
 
 (Every member must be able to explain every part — see `docs/VIVA_PREP.md`.)
 
