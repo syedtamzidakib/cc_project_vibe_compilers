@@ -1,0 +1,26 @@
+# GitHub Actions: after every push, GitHub builds the compiler on Linux,
+# runs all tests, and builds the Docker image that Render uses.
+# The result is shown as a green tick or a red cross next to each commit.
+name: Build and test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flex and Bison
+        run: sudo apt-get update && sudo apt-get install -y flex bison
+
+      - name: Build the compiler
+        run: make
+
+      - name: Run all tests
+        run: make test
+
+      - name: Build the Docker image (the same one Render builds)
+        run: docker build -t vibe-compilers .

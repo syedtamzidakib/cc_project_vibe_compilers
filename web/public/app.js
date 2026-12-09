@@ -2,9 +2,10 @@
  * app.js - the web page of Vibe Compilers.
  *
  * The page only shows things. Compiling and running is done by OUR
- * compiler (mcc --run): the page sends the code to web/server.py, which
- * runs mcc and returns its results as JSON (errors, tokens, AST, symbol
- * table, TAC, and the program's output for the terminal).
+ * compiler (mcc --run): the page sends the code and the text of the Input
+ * box to web/server.py, which runs mcc and returns its results as JSON
+ * (errors, tokens, AST, symbol table, TAC, and the program's output for
+ * the terminal).
  */
 
 const LANGUAGES = {
@@ -22,6 +23,7 @@ const codeBox = $("code");
 const highlightBox = $("highlight");
 const gutter = $("gutter");
 const lineMarks = $("line-marks");
+const inputBox = $("program-input");   // what the program reads (its standard input)
 
 let currentLanguage = "mini";
 let examples = {};
@@ -46,19 +48,22 @@ function element(tag, className, text) {
 // Syntax colouring for the editor (display only - the real lexer is in C)
 // ------------------------------------------------------------------
 
-const KEYWORDS = new Set(["if", "else", "while", "true", "false"]);
-const TYPES = new Set(["int", "float", "bool", "double", "boolean"]);
-const IO_WORDS = new Set(["print", "printf", "cout", "endl", "System", "out", "println"]);
+const KEYWORDS = new Set(["if", "else", "while", "true", "false", "return", "main", "public",
+  "class", "static", "void", "using", "namespace", "std", "import", "new"]);
+const TYPES = new Set(["int", "float", "bool", "double", "boolean", "String", "Scanner"]);
+const IO_WORDS = new Set(["print", "printf", "cout", "endl", "System", "out", "println",
+  "read", "scanf", "cin", "in", "nextInt", "nextDouble", "nextBoolean"]);
 
-const TOKEN_PATTERN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*")|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
+const TOKEN_PATTERN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(^[ \t]*#[^\n]*)|("(?:[^"\\\n]|\\.)*")|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/gm;
 
 function colourCode(code) {
   let html = "";
   let last = 0;
-  code.replace(TOKEN_PATTERN, (match, comment, string, number, word, offset) => {
+  code.replace(TOKEN_PATTERN, (match, comment, preprocessor, string, number, word, offset) => {
     html += escapeHtml(code.slice(last, offset));
     let cls = "";
     if (comment) cls = "tok-comment";
+    else if (preprocessor) cls = "tok-pre";
     else if (string) cls = "tok-string";
     else if (number) cls = "tok-number";
     else if (TYPES.has(word)) cls = "tok-type";
@@ -132,9 +137,8 @@ function setLanguage(language) {
 }
 
 async function loadExamples() {
-  // relative URLs, so the page works at http://127.0.0.1:8000/ (Python server)
-  // and at http://localhost/vibe-compilers/web/public/ (XAMPP) alike
-  const response = await fetch("api/examples.php");
+  // a relative URL, so the page works on this PC (http://127.0.0.1:8000/) and on Render alike
+  const response = await fetch("api/examples");
   examples = await response.json();
   const select = $("example-select");
   for (const [language, list] of Object.entries(examples)) {
@@ -154,7 +158,9 @@ function loadExample(value) {
   if (!value) return;
   const [language, index] = value.split(":");
   setLanguage(language);
-  codeBox.value = examples[language][Number(index)].code;
+  const example = examples[language][Number(index)];
+  codeBox.value = example.code;
+  inputBox.value = example.input || "";   // examples that read input come with sample input
   saveCode();
   errorLines = new Set();
   codeBox.setSelectionRange(0, 0);
@@ -166,6 +172,7 @@ function loadExample(value) {
 
 function saveCode() {
   localStorage.setItem("mcc.code", codeBox.value);
+  localStorage.setItem("mcc.input", inputBox.value);
 }
 
 // ------------------------------------------------------------------
@@ -235,13 +242,13 @@ async function compile() {
   $("status-result").textContent = "Compiling…";
   $("status-result").className = "status-result";
   try {
-    const response = await fetch("api/compile.php", {
+    const response = await fetch("api/compile", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ language: currentLanguage, code: codeBox.value }),
+      body: JSON.stringify({ language: currentLanguage, code: codeBox.value, input: inputBox.value }),
     });
-    // If PHP is misconfigured the server may send an HTML error page instead of JSON:
-    // show the start of it, so the problem can be found.
+    // If something went wrong the server (or Render, while it is waking up) may send
+    // an HTML page instead of JSON: show the start of it, so the problem can be found.
     const text = await response.text();
     let result;
     try {
@@ -528,6 +535,13 @@ codeBox.addEventListener("input", () => {
   refreshEditor();
   saveCode();
 });
+inputBox.addEventListener("input", saveCode);
+inputBox.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    compile();
+  }
+});
 codeBox.addEventListener("scroll", syncScroll);
 ["keyup", "click"].forEach((name) => codeBox.addEventListener(name, updateCursorPosition));
 
@@ -555,6 +569,7 @@ codeBox.addEventListener("keydown", (event) => {
   if (savedCode !== null && savedLanguage && LANGUAGES[savedLanguage]) {
     setLanguage(savedLanguage);
     codeBox.value = savedCode;
+    inputBox.value = localStorage.getItem("mcc.input") || "";
     refreshEditor();
     compile();
   } else if (examples.c && examples.c.length > 0) {

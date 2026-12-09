@@ -3,7 +3,7 @@
 #   make        build the compiler (mcc / mcc.exe)
 #   make test   build, then run every test in tests/ and compare with the expected output
 #   make web    build, then start the web version at http://127.0.0.1:8000
-#   make dist   build, then pack the whole project into dist/vibe-compilers.zip (for XAMPP)
+#   make dist   build, then pack the whole project into dist/vibe-compilers.zip (to share it)
 #   make clean  delete everything that was generated
 #
 # Generated files (lex.yy.c, parser.tab.c, parser.tab.h, *.o) go into build/

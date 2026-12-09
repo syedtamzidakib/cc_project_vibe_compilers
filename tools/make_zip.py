@@ -3,12 +3,13 @@ tools/make_zip.py - packs the whole project into dist/vibe-compilers.zip
 
     python tools/make_zip.py        (or: make dist)
 
-Everything inside the zip is in one folder, vibe-compilers/, so extracting
-the zip into C:\\xampp\\htdocs\\ gives C:\\xampp\\htdocs\\vibe-compilers\\.
+Everything inside the zip is in one folder, vibe-compilers/. Use it to
+share the whole project as one file (for example with a teammate or the
+instructor).
 
-Included : all source code, tests, examples, docs, the web page, the PHP API,
-           and the BUILT compiler (mcc.exe / mcc), so XAMPP can run it
-           without Flex / Bison / GCC installed.
+Included : all source code, tests, examples, docs, the web page, and the
+           BUILT compiler (mcc.exe / mcc), so it runs without Flex / Bison /
+           GCC installed.
 Left out : generated build files, test outputs, the dist folder itself,
            local tool settings and our AI prompt files.
 """

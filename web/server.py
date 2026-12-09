@@ -1,23 +1,24 @@
 """
-web/server.py - the web version of the compiler (Python way to host it).
+web/server.py - the web version of the compiler.
 
     python web/server.py          then open  http://127.0.0.1:8000
 
 Vibe Compilers - web version.
 It serves the page in web/public/ and, when the user presses Run,
 runs OUR compiler (mcc / mcc.exe, built with `make`) on the code with
---run, and sends the result back as JSON: errors, tokens, AST, symbol
-table, TAC and the program's output (shown in the page's terminal).
+--run, gives it the text of the page's Input box as its input, and sends
+the result back as JSON: errors, tokens, AST, symbol table, TAC and the
+program's output (shown in the page's terminal).
 The web page does not compile anything itself: the C compiler built
 from Flex + Bison does all the work.
 
-The same page can also be hosted with XAMPP (Apache + PHP): then
-web/public/api/compile.php and examples.php do this server's job.
-This server answers the same URLs (api/compile.php, api/examples.php),
-so the page works unchanged with both.
+    GET  /                the page (web/public/index.html, style.css, app.js)
+    GET  /api/examples    the example programs of examples/<language>/
+    POST /api/compile     {"language": "c", "code": "...", "input": "..."}
 
 Only the Python standard library is used - nothing to install.
-The server only listens on this computer (127.0.0.1).
+On your own PC it listens only on 127.0.0.1. On Render (see Dockerfile)
+the environment variables HOST=0.0.0.0 and PORT make it reachable online.
 """
 import json
 import os
@@ -33,7 +34,8 @@ ROOT = os.path.dirname(WEB_DIR)
 STATIC_DIR = os.path.join(WEB_DIR, "public")
 EXAMPLES_DIR = os.path.join(ROOT, "examples")
 COMPILER = os.path.join(ROOT, "mcc.exe" if os.name == "nt" else "mcc")
-PORT = int(os.environ.get("PORT", "8000"))
+HOST = os.environ.get("HOST", "127.0.0.1")   # 0.0.0.0 on Render, so others can reach it
+PORT = int(os.environ.get("PORT", "8000"))   # Render tells us the port in PORT
 
 # language id -> (file extension, folder in examples/)
 LANGUAGES = {
@@ -43,6 +45,7 @@ LANGUAGES = {
     "java": (".java", "java"),
 }
 MAX_CODE_SIZE = 100_000   # characters
+MAX_INPUT_SIZE = 20_000   # characters of program input
 
 CONTENT_TYPES = {".html": "text/html", ".css": "text/css", ".js": "application/javascript",
                  ".svg": "image/svg+xml"}
@@ -147,8 +150,13 @@ def parse_output(raw_output, exit_code):
     return result
 
 
-def compile_code(language, code):
-    """Save the code to a temporary file, run mcc on it, return the parsed result."""
+def compile_code(language, code, program_input):
+    """Save the code to a temporary file, run mcc on it, return the parsed result.
+
+    program_input is what the program reads (read / scanf / cin / sc.nextInt()).
+    It is always passed, even when empty, so the program never waits for
+    input that will not come.
+    """
     extension = LANGUAGES[language][0]
     folder = tempfile.mkdtemp(prefix="mcc_")
     try:
@@ -156,7 +164,8 @@ def compile_code(language, code):
         with open(source, "w", encoding="utf-8", newline="\n") as f:
             f.write(code)
         completed = subprocess.run([COMPILER, "--lang", language, "--tokens", "--run", source],
-                                   capture_output=True, text=True, timeout=10)
+                                   input=program_input, capture_output=True, text=True,
+                                   timeout=10)
         output = (completed.stdout + completed.stderr).replace("\r\n", "\n")
         return parse_output(output, completed.returncode)
     except subprocess.TimeoutExpired:
@@ -180,7 +189,13 @@ def load_examples():
         for file_name in sorted(os.listdir(folder_path)):
             if file_name.endswith(extension):
                 with open(os.path.join(folder_path, file_name), encoding="utf-8") as f:
-                    examples[language].append({"name": file_name, "code": f.read()})
+                    example = {"name": file_name, "code": f.read()}
+                # an example that reads input may come with NAME.input: sample input for the Input box
+                input_path = os.path.join(folder_path, os.path.splitext(file_name)[0] + ".input")
+                if os.path.exists(input_path):
+                    with open(input_path, encoding="utf-8") as f:
+                        example["input"] = f.read()
+                examples[language].append(example)
     return examples
 
 # ---------------------------------------------------------------------------
@@ -198,16 +213,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/api/examples.php":
+        path = self.path.split("?")[0]   # ignore anything after ? in the address
+        if path == "/api/examples":
             self.send_json(load_examples())
             return
 
         # static files: "/" -> index.html, "/app.js" -> web/public/app.js
-        # (.php files are for XAMPP; this server never sends their source)
-        relative = "index.html" if self.path in ("/", "/index.html") else self.path.lstrip("/")
+        relative = "index.html" if path in ("/", "/index.html") else path.lstrip("/")
         file_path = os.path.normpath(os.path.join(STATIC_DIR, relative))
-        if (not file_path.startswith(STATIC_DIR) or not os.path.isfile(file_path)
-                or file_path.endswith(".php")):
+        if not file_path.startswith(STATIC_DIR) or not os.path.isfile(file_path):
             self.send_error(404)
             return
         with open(file_path, "rb") as f:
@@ -220,7 +234,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
-        if self.path != "/api/compile.php":
+        if self.path.split("?")[0] != "/api/compile":
             self.send_error(404)
             return
         try:
@@ -228,12 +242,13 @@ class Handler(BaseHTTPRequestHandler):
             request = json.loads(self.rfile.read(length).decode("utf-8"))
             language = request.get("language")
             code = request.get("code", "")
+            program_input = request.get("input", "")
         except (ValueError, AttributeError):   # not JSON, or not a JSON object
             self.send_json({"error": "bad request"}, 400)
             return
 
-        if not isinstance(code, str) or not isinstance(language, str):
-            self.send_json({"error": "language and code must be text"}, 400)
+        if not all(isinstance(value, str) for value in (code, language, program_input)):
+            self.send_json({"error": "language, code and input must be text"}, 400)
             return
         if language not in LANGUAGES:
             self.send_json({"error": "unknown language"}, 400)
@@ -241,7 +256,10 @@ class Handler(BaseHTTPRequestHandler):
         if len(code) > MAX_CODE_SIZE:
             self.send_json({"error": "program too large"}, 400)
             return
-        self.send_json(compile_code(language, code))
+        if len(program_input) > MAX_INPUT_SIZE:
+            self.send_json({"error": "input too large"}, 400)
+            return
+        self.send_json(compile_code(language, code, program_input))
 
     def log_message(self, format, *args):
         pass   # keep the terminal quiet
@@ -251,8 +269,9 @@ def main():
     if not os.path.exists(COMPILER):
         print("The compiler is not built yet. Run  make  (or .\\build_windows.bat) first.")
         sys.exit(1)
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print("Vibe Compilers web version running at  http://127.0.0.1:%d" % PORT)
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    print("Vibe Compilers web version running at  http://%s:%d"
+          % ("127.0.0.1" if HOST == "0.0.0.0" else HOST, PORT), flush=True)
     print("Press Ctrl+C to stop.")
     try:
         server.serve_forever()

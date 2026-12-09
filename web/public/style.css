@@ -296,7 +296,7 @@ button:focus-visible, select:focus-visible, textarea:focus-visible {
 /* ---------------- terminal (program output) ---------------- */
 
 .terminal {
-  flex: 0 0 210px;
+  flex: 0 0 280px;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -334,6 +334,31 @@ button:focus-visible, select:focus-visible, textarea:focus-visible {
   font-size: 12px;
 }
 .terminal-clear:hover { color: var(--text); }
+/* The Input box: what the program reads (sent as its standard input) */
+.input-area {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.input-label { font-size: 12px; font-weight: 650; color: var(--text); }
+.input-label small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.input-area textarea {
+  resize: vertical;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-ligatures: none;
+}
+.input-area textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+
 .terminal-body {
   flex: 1;
   margin: 0;

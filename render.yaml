@@ -1,0 +1,11 @@
+# render.yaml - tells Render (https://render.com) how to put Vibe Compilers online.
+# Render reads this file when you click the "Deploy to Render" button in README.md
+# (or choose New -> Blueprint and pick this repository).
+services:
+  - type: web
+    name: vibe-compilers
+    runtime: docker            # build with the Dockerfile in this repository
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /         # Render checks that the page loads
+    autoDeploy: true           # every push to GitHub updates the website

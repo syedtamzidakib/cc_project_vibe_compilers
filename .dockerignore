@@ -1,0 +1,14 @@
+# Files Docker does not copy into the image (not needed to build or run the compiler)
+.git
+.github
+.devcontainer
+.claude
+build/
+dist/
+mcc
+mcc.exe
+tests/output/
+docs/screenshots/
+*.dot
+*.tac
+master_prompt*
