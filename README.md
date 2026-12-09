@@ -2,7 +2,7 @@
 
 **▶ Try it online: <https://vibe-compilers.onrender.com>**
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/syedtamzidakib/cc_project_vibe_compilers)
+
 
 Vibe Compilers is our compiler-construction project for the CSE lab at Metropolitan University, Bangladesh. It uses Flex and Bison to process MiniLang and small C-, C++-, and Java-style subsets, then generates three-address code. The project includes a command-line compiler (`mcc`) and a browser-based interface with a terminal that runs your program, including programs that read input.
 
