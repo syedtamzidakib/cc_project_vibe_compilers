@@ -1,0 +1,62 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C++
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  MainFunction: int main()  (line 5)
+    Block
+      Declaration: int n  (line 6)
+        Initial value:
+          IntLiteral: 4
+      Declaration: bool even  (line 7)
+        Initial value:
+          BinaryOp: ==
+            BinaryOp: %
+              Identifier: n
+              IntLiteral: 2
+            IntLiteral: 0
+      Print  (line 8)
+        String: "n = "
+        Identifier: n
+        String: ", even = "
+        Identifier: even
+        Newline
+      Print  (line 9)
+        String: "half = "
+        BinaryOp: /
+          Identifier: n
+          FloatLiteral: 2.0
+        Newline
+      Return  (line 10)
+        IntLiteral: 0
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+n            int      block #1       1      6      n
+even         bool     block #1       1      7      even
+
+========== THREE ADDRESS CODE ==========
+main:
+    n = 4
+    t1 = n % 2
+    t2 = t1 == 0
+    even = t2
+    print "n = "
+    print n
+    print ", even = "
+    print even
+    print "\n"
+    print "half = "
+    t3 = (float) n
+    t4 = t3 / 2.0
+    print t4
+    print "\n"
+    return 0
+
+Compilation successful.

@@ -70,10 +70,14 @@ L1:
 L2:
     t4 = flag == true
     ifFalse t4 goto L3
-    print "%d\n", y
+    param "%d\n"
+    param y
+    call printf, 2
     goto L4
 L3:
-    print "%d\n", x
+    param "%d\n"
+    param x
+    call printf, 2
 L4:
 
 Compilation successful.

@@ -1,0 +1,77 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int total  (line 4)
+    Initial value:
+      IntLiteral: 0
+  MainFunction: int main()  (line 6)
+    Block
+      Declaration: int count  (line 7)
+        Initial value:
+          IntLiteral: 3
+      Declaration: float price  (line 8)
+        Initial value:
+          FloatLiteral: 2.5
+      While  (line 9)
+        Condition:
+          BinaryOp: >
+            Identifier: count
+            IntLiteral: 0
+        Body:
+          Block
+            Assign: total  (line 10)
+              BinaryOp: +
+                Identifier: total
+                Identifier: count
+            Assign: count  (line 11)
+              BinaryOp: -
+                Identifier: count
+                IntLiteral: 1
+      Print  (line 13)
+        Format: "total = %d, price = %f, both = %f\n"
+        Identifier: total
+        Identifier: price
+        BinaryOp: *
+          Identifier: total
+          Identifier: price
+      Return  (line 14)
+        IntLiteral: 0
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+total        int      global         0      4      total
+count        int      block #1       1      7      count
+price        float    block #1       1      8      price
+
+========== THREE ADDRESS CODE ==========
+    total = 0
+main:
+    count = 3
+    price = 2.5
+L1:
+    t1 = count > 0
+    ifFalse t1 goto L2
+    t2 = total + count
+    total = t2
+    t3 = count - 1
+    count = t3
+    goto L1
+L2:
+    t4 = (float) total
+    t5 = t4 * price
+    param "total = %d, price = %f, both = %f\n"
+    param total
+    param price
+    param t5
+    call printf, 4
+    return 0
+
+Compilation successful.

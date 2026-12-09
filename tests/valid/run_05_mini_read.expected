@@ -1,0 +1,54 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int a  (line 2)
+  Declaration: int b  (line 3)
+  Declaration: float scale  (line 4)
+  Read  (line 5)
+    Identifier: a
+    Identifier: b
+  Read  (line 6)
+    Identifier: scale
+  Print  (line 7)
+    BinaryOp: +
+      Identifier: a
+      Identifier: b
+  Print  (line 8)
+    BinaryOp: *
+      BinaryOp: +
+        Identifier: a
+        Identifier: b
+      Identifier: scale
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+a            int      global         0      2      a
+b            int      global         0      3      b
+scale        float    global         0      4      scale
+
+========== THREE ADDRESS CODE ==========
+    read a
+    read b
+    read scale
+    t1 = a + b
+    print t1
+    t2 = a + b
+    t3 = (float) t2
+    t4 = t3 * scale
+    print t4
+
+Compilation successful.
+
+========== PROGRAM OUTPUT ==========
+15
+37.5
+========== END OF OUTPUT ==========
+Program finished normally.

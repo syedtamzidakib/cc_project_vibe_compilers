@@ -11,14 +11,11 @@
  *
  * ONE lexer for all four languages (MiniLang, C, C++, Java):
  *   it knows the keywords and symbols of all of them (print, printf, cout,
- *   System.out.println, double, boolean, <<, ...). All four languages are
- *   written like the manual's sample program (statements from top to
- *   bottom); they differ in how they print and in Java's type names.
- *   The lexer does NOT decide which language a token belongs to;
- *   the parser passes that question to the language checker (src/language).
- *   That way, C code compiled as C++ still lexes and parses, and the user
- *   gets a clear "printf() is not part of C++" message instead of a
- *   confusing syntax error.
+ *   System.out.println, scanf, cin, Scanner, #include, main, class, <<, >>,
+ *   ...). It does NOT decide which language a token belongs to; the parser
+ *   passes that question to the language checker (src/language). That way,
+ *   C code compiled as C++ still lexes and parses, and the user gets a clear
+ *   "printf() is not part of C++" message instead of a confusing syntax error.
  *
  * Flex tries every pattern and picks the LONGEST match. If two patterns
  * match the same length, the one written FIRST wins. That is why the
@@ -55,6 +52,14 @@ static int token(int type)
     return type;
 }
 
+/* For  #include <stdio.h>  : copy only the part between < and > ("stdio.h"). */
+static char *header_name(const char *text)
+{
+    char *name = copy_string(strchr(text, '<') + 1);
+    *strchr(name, '>') = '\0';        /* cut the string at the closing '>' */
+    return name;
+}
+
 /*
  * Runs before every rule's action: records the current line number in
  * yylloc so the parser knows where each token is (used as @1.first_line).
@@ -88,30 +93,69 @@ ID          {LETTER}({LETTER}|{DIGIT})*
                                   return 0;   /* 0 means end of input */
                                 }
 
+  /* ---------- #include lines (C / C++, optional) ---------- */
+
+  /* [^\n]* at the end lets a comment follow on the same line. This rule and the
+     next one then match the same text, and the first one (this one) wins. */
+"#include"[ \t]*"<"[a-zA-Z0-9_./+]+">"[^\n]*  {
+                                  yylval.text = header_name(yytext);
+                                  return token(HEADER);
+                                }
+  /* ^ = only at the start of a line; a # elsewhere is just an invalid character */
+^[ \t]*"#"[^\n]*                {
+                                  report_error(PHASE_LEXICAL, yylineno,
+                                               "unsupported preprocessor line '%s' "
+                                               "(only #include <header> is supported)", yytext);
+                                }
+
   /* ---------- keywords (must come before the identifier rule) ---------- */
 
   /* types (double and boolean are Java's names for float and bool) */
-"int"       { return token(INT); }
-"float"     { return token(FLOAT); }
-"bool"      { return token(BOOL); }
-"double"    { return token(DOUBLE); }
-"boolean"   { return token(BOOLEAN); }
+"int"         { return token(INT); }
+"float"       { return token(FLOAT); }
+"bool"        { return token(BOOL); }
+"double"      { return token(DOUBLE); }
+"boolean"     { return token(BOOLEAN); }
+"void"        { return token(VOID); }
 
   /* statements */
-"if"        { return token(IF); }
-"else"      { return token(ELSE); }
-"while"     { return token(WHILE); }
-"true"      { yylval.text = copy_string(yytext); return token(TRUE_LIT); }
-"false"     { yylval.text = copy_string(yytext); return token(FALSE_LIT); }
+"if"          { return token(IF); }
+"else"        { return token(ELSE); }
+"while"       { return token(WHILE); }
+"return"      { return token(RETURN); }
+"true"        { yylval.text = copy_string(yytext); return token(TRUE_LIT); }
+"false"       { yylval.text = copy_string(yytext); return token(FALSE_LIT); }
 
   /* output: MiniLang print, C printf, C++ cout/endl, Java System.out.println */
-"print"     { return token(PRINT); }
-"printf"    { return token(PRINTF); }
-"cout"      { return token(COUT); }
-"endl"      { return token(ENDL); }
-"System"    { return token(SYSTEM); }
-"out"       { return token(OUT); }
-"println"   { return token(PRINTLN); }
+"print"       { return token(PRINT); }
+"printf"      { return token(PRINTF); }
+"cout"        { return token(COUT); }
+"endl"        { return token(ENDL); }
+"System"      { return token(SYSTEM); }
+"out"         { return token(OUT); }
+"println"     { return token(PRINTLN); }
+
+  /* input: MiniLang read, C scanf, C++ cin, Java Scanner */
+"read"        { return token(READ); }
+"scanf"       { return token(SCANF); }
+"cin"         { return token(CIN); }
+"Scanner"     { return token(SCANNER); }
+"new"         { return token(NEW); }
+"in"          { return token(IN); }
+"nextInt"     { return token(NEXTINT); }
+"nextDouble"  { return token(NEXTDOUBLE); }
+"nextBoolean" { return token(NEXTBOOLEAN); }
+
+  /* optional program structure: main(), C++ namespace std, Java class / import */
+"main"        { return token(MAIN); }
+"std"         { return token(STD); }
+"using"       { return token(USING); }
+"namespace"   { return token(NAMESPACE); }
+"public"      { return token(PUBLIC); }
+"class"       { return token(CLASS); }
+"static"      { return token(STATIC); }
+"String"      { return token(STRING_TYPE); }
+"import"      { return token(IMPORT); }
 
   /* ---------- literals ---------- */
 
@@ -140,12 +184,15 @@ ID          {LETTER}({LETTER}|{DIGIT})*
   /* ---------- operators (longer ones first) ---------- */
 
 "<<"        { return token(SHL); }
+">>"        { return token(SHR); }
+"::"        { return token(SCOPE); }
 "<="        { return token(LE); }
 ">="        { return token(GE); }
 "=="        { return token(EQ); }
 "!="        { return token(NE); }
 "&&"        { return token(AND); }
 "||"        { return token(OR); }
+"&"         { return token(AMP); }
 "<"         { return token(LT); }
 ">"         { return token(GT); }
 "!"         { return token(NOT); }
@@ -162,6 +209,8 @@ ID          {LETTER}({LETTER}|{DIGIT})*
 ")"         { return token(RPAREN); }
 "{"         { return token(LBRACE); }
 "}"         { return token(RBRACE); }
+"["         { return token(LBRACKET); }
+"]"         { return token(RBRACKET); }
 ";"         { return token(SEMICOLON); }
 ","         { return token(COMMA); }
 "."         { return token(DOT); }
@@ -185,9 +234,11 @@ const char *token_name(int token)
         case BOOL:        return "BOOL";
         case DOUBLE:      return "DOUBLE";
         case BOOLEAN:     return "BOOLEAN";
+        case VOID:        return "VOID";
         case IF:          return "IF";
         case ELSE:        return "ELSE";
         case WHILE:       return "WHILE";
+        case RETURN:      return "RETURN";
         case PRINT:       return "PRINT";
         case PRINTF:      return "PRINTF";
         case COUT:        return "COUT";
@@ -195,6 +246,25 @@ const char *token_name(int token)
         case SYSTEM:      return "SYSTEM";
         case OUT:         return "OUT";
         case PRINTLN:     return "PRINTLN";
+        case READ:        return "READ";
+        case SCANF:       return "SCANF";
+        case CIN:         return "CIN";
+        case SCANNER:     return "SCANNER";
+        case NEW:         return "NEW";
+        case IN:          return "IN";
+        case NEXTINT:     return "NEXTINT";
+        case NEXTDOUBLE:  return "NEXTDOUBLE";
+        case NEXTBOOLEAN: return "NEXTBOOLEAN";
+        case MAIN:        return "MAIN";
+        case STD:         return "STD";
+        case USING:       return "USING";
+        case NAMESPACE:   return "NAMESPACE";
+        case PUBLIC:      return "PUBLIC";
+        case CLASS:       return "CLASS";
+        case STATIC:      return "STATIC";
+        case STRING_TYPE: return "STRING_TYPE";
+        case IMPORT:      return "IMPORT";
+        case HEADER:      return "HEADER";
         case TRUE_LIT:    return "TRUE";
         case FALSE_LIT:   return "FALSE";
         case INT_LIT:     return "INT_LIT";
@@ -202,12 +272,15 @@ const char *token_name(int token)
         case STRING_LIT:  return "STRING_LIT";
         case ID:          return "ID";
         case SHL:         return "SHL";
+        case SHR:         return "SHR";
+        case SCOPE:       return "SCOPE";
         case LE:          return "LE";
         case GE:          return "GE";
         case EQ:          return "EQ";
         case NE:          return "NE";
         case AND:         return "AND";
         case OR:          return "OR";
+        case AMP:         return "AMP";
         case LT:          return "LT";
         case GT:          return "GT";
         case NOT:         return "NOT";
@@ -221,6 +294,8 @@ const char *token_name(int token)
         case RPAREN:      return "RPAREN";
         case LBRACE:      return "LBRACE";
         case RBRACE:      return "RBRACE";
+        case LBRACKET:    return "LBRACKET";
+        case RBRACKET:    return "RBRACKET";
         case SEMICOLON:   return "SEMICOLON";
         case COMMA:       return "COMMA";
         case DOT:         return "DOT";

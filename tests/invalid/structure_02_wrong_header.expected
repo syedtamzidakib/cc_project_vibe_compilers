@@ -1,0 +1,9 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+Line 2: Language error: a C++ header file is not part of C (it belongs to C++)
+Line 3: Language error: header <conio.h> is not supported (supported: <stdio.h>, <stdbool.h>, <stdlib.h> for C; <iostream> for C++)
+
+Compilation failed: 0 lexical error(s), 0 syntax error(s), 2 language error(s).
+Hint: this code mixes constructs from different languages.
+Later phases were skipped.

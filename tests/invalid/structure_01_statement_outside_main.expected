@@ -1,0 +1,7 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+Line 4: Language error: this statement is outside main(): when a program has a main() function (or a Java class), all statements must be inside it
+
+Compilation failed: 0 lexical error(s), 0 syntax error(s), 1 language error(s).
+Later phases were skipped.

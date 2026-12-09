@@ -1,0 +1,7 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: Java
+Line 2: Language error: in Java, variables must be declared inside the class's main() when the program has a class
+
+Compilation failed: 0 lexical error(s), 0 syntax error(s), 1 language error(s).
+Later phases were skipped.

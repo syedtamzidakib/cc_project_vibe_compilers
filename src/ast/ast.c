@@ -81,6 +81,41 @@ ASTNode *make_print(ASTNode *items, char *format, int line)
     return node;
 }
 
+/* targets: variables to read into (identifiers linked by next); format: C scanf string or NULL */
+ASTNode *make_read(ASTNode *targets, char *format, int line)
+{
+    ASTNode *node = new_node(NODE_READ, line);
+    node->value = targets;
+    node->literal = format;
+    return node;
+}
+
+/* Java: sc.nextInt() -> scanner_name "sc", type TYPE_INT */
+ASTNode *make_input(char *scanner_name, DataType type, int line)
+{
+    ASTNode *node = new_node(NODE_INPUT, line);
+    node->name = scanner_name;
+    node->declared_type = type;
+    return node;
+}
+
+/* name: "main" (C / C++) or the Java class name; return_type: TYPE_NONE for void */
+ASTNode *make_main(char *name, DataType return_type, ASTNode *body, int line)
+{
+    ASTNode *node = new_node(NODE_MAIN, line);
+    node->name = name;
+    node->declared_type = return_type;
+    node->body = body;
+    return node;
+}
+
+ASTNode *make_return(ASTNode *value, int line)
+{
+    ASTNode *node = new_node(NODE_RETURN, line);
+    node->value = value;   /* NULL for "return;" */
+    return node;
+}
+
 /* text is the string as written, including the quotes: "\"Hello\"" */
 ASTNode *make_string(char *text, int line)
 {
@@ -227,9 +262,39 @@ static void print_node(ASTNode *node, int depth)
             print_statement_list(node->value, depth + 1);   /* the items */
             break;
 
+        case NODE_READ:
+            printf("Read  (line %d)\n", node->line);
+            if (node->literal != NULL) {
+                print_indent(depth + 1);
+                printf("Format: %s\n", node->literal);
+            }
+            print_statement_list(node->value, depth + 1);   /* the variables */
+            break;
+
         case NODE_BLOCK:
             printf("Block\n");
             print_statement_list(node->statements, depth + 1);
+            break;
+
+        case NODE_MAIN:
+            if (current_language == LANG_JAVA)
+                printf("JavaClass: %s, method: public static void main  (line %d)\n",
+                       node->name, node->line);
+            else
+                printf("MainFunction: %s main()  (line %d)\n",
+                       type_name(node->declared_type), node->line);
+            print_node(node->body, depth + 1);
+            break;
+
+        case NODE_RETURN:
+            printf("Return  (line %d)\n", node->line);
+            print_node(node->value, depth + 1);
+            break;
+
+        case NODE_INPUT:
+            printf("Input: %s.next%s()\n", node->name,
+                   node->declared_type == TYPE_INT ? "Int" :
+                   node->declared_type == TYPE_FLOAT ? "Double" : "Boolean");
             break;
 
         case NODE_STRING_LITERAL:
@@ -345,6 +410,21 @@ static int write_dot_node(ASTNode *node, FILE *out)
         case NODE_BLOCK:
             fprintf(out, "  n%d [label=\"Block\"];\n", id);
             write_dot_list(id, node->statements, out);
+            break;
+        case NODE_READ:
+            fprintf(out, "  n%d [label=\"Read\"];\n", id);
+            write_dot_list(id, node->value, out);
+            break;
+        case NODE_MAIN:
+            fprintf(out, "  n%d [label=\"Main\\n%s\"];\n", id, node->name);
+            write_dot_edge(id, node->body, "body", out);
+            break;
+        case NODE_RETURN:
+            fprintf(out, "  n%d [label=\"Return\"];\n", id);
+            write_dot_edge(id, node->value, "", out);
+            break;
+        case NODE_INPUT:
+            fprintf(out, "  n%d [label=\"Input\\n%s\", shape=ellipse];\n", id, node->name);
             break;
         case NODE_BINARY_OP:
             fprintf(out, "  n%d [label=\"BinaryOp\\n%s\"];\n", id, node->op);

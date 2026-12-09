@@ -1,0 +1,30 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: MiniLang
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int n  (line 2)
+  Read  (line 3)
+    Identifier: n
+  Print  (line 4)
+    Identifier: n
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+n            int      global         0      2      n
+
+========== THREE ADDRESS CODE ==========
+    read n
+    print n
+
+Compilation successful.
+
+========== PROGRAM OUTPUT ==========
+========== END OF OUTPUT ==========
+Runtime error at line 3: the input 'abc' is not a valid int

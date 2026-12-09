@@ -2,8 +2,8 @@
 ========== LEXICAL AND SYNTAX ANALYSIS ==========
 Language: MiniLang
 Line 2: Lexical error: invalid identifier '2count' (identifiers cannot start with a digit)
-Line 2: Syntax error: unexpected ';', expecting identifier
-Line 3: Lexical error: invalid character '&'
+Line 2: Syntax error: unexpected ';', expecting 'main' or identifier
+Line 3: Lexical error: invalid character '^'
 Line 3: Syntax error: unexpected 'false'
 
 Compilation failed: 2 lexical error(s), 2 syntax error(s), 0 language error(s).

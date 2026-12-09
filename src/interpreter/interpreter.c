@@ -12,14 +12,19 @@
  *     just like the semantic analyzer and the TAC generator.
  *   - Printing follows the selected language: C printf formats, C++ cout,
  *     Java println, MiniLang print.
+ *   - Input (read, scanf, cin, sc.nextInt()) comes from standard input:
+ *     values separated by spaces or new lines. On the web page this is the
+ *     text typed in the Input box.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include "interpreter.h"
 
 #define MAX_VARIABLES 1000
 #define MAX_STEPS 5000000L   /* stops endless loops */
+#define MAX_PRINTF_VALUES 32
 
 typedef struct {
     DataType type;           /* TYPE_INT, TYPE_FLOAT or TYPE_BOOL      */
@@ -36,7 +41,7 @@ static Variable variables[MAX_VARIABLES];
 static int variable_count = 0;
 
 static long steps = 0;              /* statements executed so far           */
-static int stopped = 0;             /* 1 after a runtime error              */
+static int stopped = 0;             /* 1 after "return" or a runtime error  */
 static int current_line = 0;        /* line of the statement being run      */
 static int had_runtime_error = 0;
 static char last_char_printed = '\n';
@@ -109,6 +114,96 @@ static void output_text(const char *text)
     fputs(text, stdout);
     if (length > 0)
         last_char_printed = text[length - 1];
+}
+
+/* ------------------------------------------------------------------ */
+/* Input                                                               */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Read the next word of the input (characters up to a space or new line).
+ * Returns 0 if the input has ended.
+ */
+static int read_word(char *buffer, size_t size)
+{
+    int c;
+    size_t length = 0;
+
+    fflush(stdout);   /* show what was printed so far before waiting for input */
+
+    c = getchar();
+    while (c != EOF && isspace(c))      /* skip spaces and new lines */
+        c = getchar();
+    if (c == EOF)
+        return 0;
+
+    while (c != EOF && !isspace(c)) {
+        if (length + 1 < size)
+            buffer[length++] = (char) c;
+        c = getchar();
+    }
+    buffer[length] = '\0';
+    return 1;
+}
+
+/* Does the whole word look like a number that strtoll / strtod accepted? */
+static int is_whole_word(const char *word, const char *end)
+{
+    return end != word && *end == '\0';
+}
+
+/* Compare two words, ignoring upper/lower case (Java's nextBoolean accepts TRUE). */
+static int same_word_ignoring_case(const char *a, const char *b)
+{
+    while (*a != '\0' && *b != '\0') {
+        if (tolower((unsigned char) *a) != tolower((unsigned char) *b))
+            return 0;
+        a++;
+        b++;
+    }
+    return *a == *b;
+}
+
+/* Read one value of the given type. On a problem, report a runtime error. */
+static Value read_value(DataType type, int line)
+{
+    char word[128];
+    char message[200];
+    char *end;
+    long long whole;
+    double real;
+
+    if (!read_word(word, sizeof(word))) {
+        runtime_error(line, "the program wants to read a value, but there is no more input "
+                            "(on the web page, type the input in the Input box before pressing Run)");
+        return make_int(0);
+    }
+
+    if (type == TYPE_INT) {
+        whole = strtoll(word, &end, 10);
+        if (is_whole_word(word, end))
+            return make_int(whole);
+        snprintf(message, sizeof(message), "the input '%s' is not a valid %s", word, type_name(type));
+    } else if (type == TYPE_FLOAT) {
+        real = strtod(word, &end);
+        if (is_whole_word(word, end))
+            return make_float(real);
+        snprintf(message, sizeof(message), "the input '%s' is not a valid %s", word, type_name(type));
+    } else {
+        /* bool: C++ cin reads 0 / 1; Java and MiniLang read true / false */
+        if (current_language == LANG_CPP) {
+            if (strcmp(word, "0") == 0 || strcmp(word, "1") == 0)
+                return make_bool(word[0] == '1');
+            snprintf(message, sizeof(message), "the input '%s' is not a valid bool (C++ cin reads 0 or 1)", word);
+        } else {
+            if (same_word_ignoring_case(word, "true") || same_word_ignoring_case(word, "false"))
+                return make_bool(same_word_ignoring_case(word, "true"));
+            snprintf(message, sizeof(message), "the input '%s' is not a valid %s (use true or false)",
+                     word, type_name(type));
+        }
+    }
+    runtime_error(line, message);
+    return make_int(0);
 }
 
 /* ------------------------------------------------------------------ */
@@ -242,6 +337,9 @@ static Value evaluate(ASTNode *expr)
             return make_int(-operand.int_value);
         case NODE_BINARY_OP:
             return evaluate_binary(expr);
+        case NODE_INPUT:
+            /* Java: sc.nextInt() / nextDouble() / nextBoolean() */
+            return read_value(expr->declared_type, expr->line);
         default:
             return make_int(0);
     }
@@ -288,14 +386,17 @@ static void print_value(Value value)
 /*
  * Print a string literal as written in the source ("Sum:\n", with quotes),
  * turning escape sequences like \n into real characters.
- * In C printf mode, %d / %i / %f are replaced by `value` and %% by %.
+ * For a C printf format, each %d / %i / %f is replaced by the next value
+ * in `values` (count of them), and %% by %.
  */
-static void print_string(const char *literal, int is_printf_format, Value value)
+static void print_string(const char *literal, int is_printf_format, Value *values, int count)
 {
     char one[2] = { 0, 0 };
     char buffer[64];
     size_t i;
     size_t end = strlen(literal) - 1;   /* position of the closing quote */
+    int next_value = 0;
+    Value value;
 
     for (i = 1; i < end; i++) {
         char c = literal[i];
@@ -310,15 +411,17 @@ static void print_string(const char *literal, int is_printf_format, Value value)
             output_text(one);
         } else if (c == '%' && is_printf_format && i + 1 < end) {
             i++;
-            if (literal[i] == 'f') {
-                snprintf(buffer, sizeof(buffer), "%f", as_double(value));
-                output_text(buffer);
-            } else if (literal[i] == 'd' || literal[i] == 'i') {
-                snprintf(buffer, sizeof(buffer), "%lld", value.int_value);
-                output_text(buffer);
-            } else {
-                output_text("%");   /* %% */
+            if (literal[i] == '%') {
+                output_text("%");
+                continue;
             }
+            value = (next_value < count) ? values[next_value] : make_int(0);
+            next_value++;
+            if (literal[i] == 'f')
+                snprintf(buffer, sizeof(buffer), "%f", as_double(value));
+            else
+                snprintf(buffer, sizeof(buffer), "%lld", value.int_value);   /* %d, %i */
+            output_text(buffer);
         } else {
             one[0] = c;
             output_text(one);
@@ -329,20 +432,22 @@ static void print_string(const char *literal, int is_printf_format, Value value)
 static void execute_print(ASTNode *print)
 {
     ASTNode *item;
+    Value values[MAX_PRINTF_VALUES];
+    int count = 0;
     Value value = make_int(0);
 
-    /* C printf: the format string, with the value filled in */
+    /* C printf: compute all the values first, then fill them into the format */
     if (print->literal != NULL) {
-        if (print->value != NULL)
-            value = evaluate(print->value);
+        for (item = print->value; item != NULL && count < MAX_PRINTF_VALUES; item = item->next)
+            values[count++] = evaluate(item);
         if (!stopped)
-            print_string(print->literal, 1, value);
+            print_string(print->literal, 1, values, count);
         return;
     }
 
     for (item = print->value; item != NULL && !stopped; item = item->next) {
         if (item->kind == NODE_STRING_LITERAL)
-            print_string(item->literal, 0, value);
+            print_string(item->literal, 0, NULL, 0);
         else if (item->kind == NODE_NEWLINE)
             output_text("\n");
         else {
@@ -355,6 +460,19 @@ static void execute_print(ASTNode *print)
     /* MiniLang's  print x;  prints one value per line */
     if (current_language == LANG_MINI && !stopped)
         output_text("\n");
+}
+
+/* read / scanf / cin: read one value for each variable, in order. */
+static void execute_read(ASTNode *read)
+{
+    ASTNode *target;
+    Value value;
+
+    for (target = read->value; target != NULL && !stopped; target = target->next) {
+        value = read_value(target->expr_type, read->line);
+        if (!stopped)
+            set_variable(target->unique_name, convert_for_store(value, target->expr_type));
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -382,6 +500,8 @@ static void execute_statement(ASTNode *statement)
 
     switch (statement->kind) {
         case NODE_DECLARATION:
+            if (statement->declared_type == TYPE_SCANNER)
+                break;   /* Scanner sc = new Scanner(System.in); - nothing to store */
             if (statement->value != NULL)
                 value = evaluate(statement->value);
             else if (statement->declared_type == TYPE_FLOAT)
@@ -390,14 +510,16 @@ static void execute_statement(ASTNode *statement)
                 value = make_bool(0);
             else
                 value = make_int(0);
-            set_variable(statement->unique_name,
-                         convert_for_store(value, statement->declared_type));
+            if (!stopped)
+                set_variable(statement->unique_name,
+                             convert_for_store(value, statement->declared_type));
             break;
 
         case NODE_ASSIGN:
             value = evaluate(statement->value);
-            set_variable(statement->unique_name,
-                         convert_for_store(value, statement->expr_type));
+            if (!stopped)
+                set_variable(statement->unique_name,
+                             convert_for_store(value, statement->expr_type));
             break;
 
         case NODE_IF:
@@ -427,8 +549,22 @@ static void execute_statement(ASTNode *statement)
             execute_print(statement);
             break;
 
+        case NODE_READ:
+            execute_read(statement);
+            break;
+
         case NODE_BLOCK:
             execute_list(statement->statements);
+            break;
+
+        case NODE_MAIN:
+            execute_statement(statement->body);
+            break;
+
+        case NODE_RETURN:
+            if (statement->value != NULL)
+                evaluate(statement->value);
+            stopped = 1;   /* the program ends here (not an error) */
             break;
 
         default:
@@ -438,6 +574,9 @@ static void execute_statement(ASTNode *statement)
 
 int run_program(ASTNode *program)
 {
+    ASTNode *item;
+    ASTNode *main_function = NULL;
+
     variable_count = 0;
     steps = 0;
     characters_printed = 0;
@@ -446,8 +585,19 @@ int run_program(ASTNode *program)
     had_runtime_error = 0;
     last_char_printed = '\n';
 
-    /* run the statements from top to bottom */
-    execute_list(program->statements);
+    /*
+     * Top-level declarations and statements run first, from top to bottom
+     * (a program written like the manual's sample has only these).
+     * Then main() runs, if the program has one.
+     */
+    for (item = program->statements; item != NULL && !stopped; item = item->next) {
+        if (item->kind == NODE_MAIN)
+            main_function = item;
+        else
+            execute_statement(item);
+    }
+    if (main_function != NULL && !stopped)
+        execute_statement(main_function);
 
     /* make sure whatever comes next starts on a new line */
     if (last_char_printed != '\n')

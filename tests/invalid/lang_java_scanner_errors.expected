@@ -1,0 +1,41 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: Java
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int count  (line 2)
+    Initial value:
+      IntLiteral: 5
+  Declaration: int a  (line 3)
+    Initial value:
+      Input: count.nextInt()
+  Declaration: int b  (line 4)
+    Initial value:
+      Input: reader.nextInt()
+  Declaration: Scanner sc  (line 5)
+  Declaration: int c  (line 6)
+    Initial value:
+      Identifier: sc
+  Print  (line 7)
+    Identifier: sc
+    Newline
+
+========== SEMANTIC ANALYSIS ==========
+Line 3: Semantic error: 'count' is not a Scanner (declare one with: Scanner count = new Scanner(System.in);)
+Line 4: Semantic error: undeclared variable: 'reader' is used but has not been declared
+Line 6: Semantic error: type mismatch: cannot initialize int variable 'c' with a value of type Scanner
+Line 7: Semantic error: a Scanner cannot be printed
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+count        int      global         0      2      count
+a            int      global         0      3      a
+b            int      global         0      4      b
+sc           Scanner  global         0      5      sc
+c            int      global         0      6      c
+
+Compilation failed: 4 semantic error(s).
+No intermediate code was generated.

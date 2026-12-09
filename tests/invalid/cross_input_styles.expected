@@ -1,0 +1,9 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C++
+Line 3: Language error: scanf() is not part of C++ (it belongs to C). In C++, read input with: cin >> x;
+Line 4: Language error: the 'read' statement is not part of C++ (it belongs to MiniLang). In C++, read input with: cin >> x;
+
+Compilation failed: 0 lexical error(s), 0 syntax error(s), 2 language error(s).
+Hint: this code mixes constructs from different languages.
+Later phases were skipped.

@@ -14,6 +14,9 @@ Layout:
 The language comes from the extension (.mc MiniLang, .c C, .cpp C++, .java Java),
 unless the first line says otherwise, e.g.   // test-lang: cpp
 (used by the tests that compile a program as the WRONG language on purpose).
+
+If tests/*/NAME.input exists, it is given to the program as its input
+(what read / scanf / cin / sc.nextInt() read). Otherwise the input is empty.
 """
 import os
 import subprocess
@@ -46,7 +49,14 @@ def run_compiler(program_path):
     if "test-run" in first_line:
         command.append("--run")
     command.append(program_path)
-    result = subprocess.run(command, cwd=ROOT,
+
+    input_file = os.path.join(ROOT, os.path.splitext(program_path)[0] + ".input")
+    program_input = ""
+    if os.path.exists(input_file):
+        with open(input_file) as f:
+            program_input = f.read()
+
+    result = subprocess.run(command, cwd=ROOT, input=program_input,
                             capture_output=True, text=True)
     # Same line endings on Windows and Linux, so the comparison is fair.
     output = (result.stdout + result.stderr).replace("\r\n", "\n")

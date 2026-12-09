@@ -26,6 +26,8 @@ const char *type_name(DataType type)
             return current_language == LANG_JAVA ? "double" : "float";
         case TYPE_BOOL:
             return current_language == LANG_JAVA ? "boolean" : "bool";
+        case TYPE_SCANNER:
+            return "Scanner";
         case TYPE_ERROR:
             return "<error>";
         default:

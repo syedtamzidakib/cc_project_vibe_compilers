@@ -1,0 +1,42 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int n  (line 2)
+  Declaration: float f  (line 3)
+  Declaration: bool ok  (line 4)
+  Read  (line 5)
+    Format: "%d"
+    Identifier: f
+  Read  (line 6)
+    Format: "%f"
+    Identifier: n
+  Read  (line 7)
+    Format: "%d %d"
+    Identifier: n
+  Read  (line 8)
+    Format: "%d"
+    Identifier: ok
+  Read  (line 9)
+    Format: "%d"
+    Identifier: missing
+
+========== SEMANTIC ANALYSIS ==========
+Line 5: Semantic error: scanf: conversion 1 ('%d') expects an int value, but it gets float (use %f)
+Line 6: Semantic error: scanf: conversion 1 ('%f') expects a float value, but it gets int
+Line 7: Semantic error: scanf: the format has 2 conversion(s) but 1 value(s) are given
+Line 8: Semantic error: scanf: conversion 1 cannot read into a bool variable (read an int instead)
+Line 9: Semantic error: undeclared variable: 'missing' is used but has not been declared
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+n            int      global         0      2      n
+f            float    global         0      3      f
+ok           bool     global         0      4      ok
+
+Compilation failed: 5 semantic error(s).
+No intermediate code was generated.

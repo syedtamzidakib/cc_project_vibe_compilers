@@ -108,6 +108,10 @@ int main(int argc, char *argv[])
     yyparse();
     fclose(yyin);
 
+    /* the overall shape (statements inside main() if there is one) needs the complete tree */
+    if (syntax_error_count == 0 && lexical_error_count == 0)
+        language_check_structure(ast_root);
+
     if (lexical_error_count > 0 || syntax_error_count > 0 || language_error_count > 0) {
         printf("\nCompilation failed: %d lexical error(s), %d syntax error(s), "
                "%d language error(s).\n",

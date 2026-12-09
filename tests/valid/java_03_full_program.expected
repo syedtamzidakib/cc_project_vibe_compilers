@@ -1,0 +1,53 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: Java
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  JavaClass: Main, method: public static void main  (line 5)
+    Block
+      Declaration: int n  (line 6)
+        Initial value:
+          IntLiteral: 5
+      Declaration: double rate  (line 7)
+        Initial value:
+          FloatLiteral: 1.5
+      Declaration: boolean big  (line 8)
+        Initial value:
+          BinaryOp: >
+            Identifier: n
+            IntLiteral: 3
+      Print  (line 9)
+        BinaryOp: *
+          Identifier: n
+          Identifier: rate
+        Newline
+      Print  (line 10)
+        Identifier: big
+        Newline
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+n            int      block #1       1      6      n
+rate         double   block #1       1      7      rate
+big          boolean  block #1       1      8      big
+
+========== THREE ADDRESS CODE ==========
+Main.main:
+    n = 5
+    rate = 1.5
+    t1 = n > 3
+    big = t1
+    t2 = (double) n
+    t3 = t2 * rate
+    print t3
+    print "\n"
+    print big
+    print "\n"
+
+Compilation successful.

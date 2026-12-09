@@ -189,6 +189,17 @@ static DataType check_expression(ASTNode *expr)
         case NODE_UNARY_OP:
             type = check_unary_op(expr);
             break;
+        case NODE_INPUT:
+            /* Java: sc.nextInt() - sc must be a Scanner; the value has the type asked for */
+            symbol = find_variable(expr->name, expr->line);
+            if (symbol != NULL && symbol->type != TYPE_SCANNER) {
+                report_error(PHASE_SEMANTIC, expr->line,
+                             "'%s' is not a Scanner (declare one with: Scanner %s = new Scanner(System.in);)",
+                             expr->name, expr->name);
+            } else if (symbol != NULL) {
+                type = expr->declared_type;
+            }
+            break;
         default:
             break;   /* statements never reach here */
     }
@@ -257,72 +268,136 @@ static void check_condition(ASTNode *condition, const char *statement_name)
     }
 }
 
-/*
- * C only: the printf format string must match the value given.
- *     printf("%d\n", x);   x must be int (or bool, which C prints as 0 / 1)
- *     printf("%f\n", y);   y must be float
- * "%%" prints a percent sign and is not a conversion.
- */
-static void check_printf_format(ASTNode *print, DataType value_type)
+/* One conversion of a printf / scanf format against its value (number = 1, 2, ...). */
+static void check_conversion(ASTNode *statement, const char *function, int is_scanf,
+                             char conversion, int number, DataType value_type)
 {
-    const char *format = print->literal;
-    int value_count = (print->value != NULL) ? 1 : 0;
+    if (value_type == TYPE_ERROR)
+        return;   /* already reported */
+
+    if (conversion == 'f' && value_type != TYPE_FLOAT) {
+        report_error(PHASE_SEMANTIC, statement->line,
+                     "%s: conversion %d ('%%f') expects a float value, but it gets %s",
+                     function, number, type_name(value_type));
+    } else if (conversion != 'f' && value_type == TYPE_FLOAT) {
+        report_error(PHASE_SEMANTIC, statement->line,
+                     "%s: conversion %d ('%%%c') expects an int value, but it gets float (use %%f)",
+                     function, number, conversion);
+    } else if (conversion != 'f' && value_type == TYPE_BOOL && is_scanf) {
+        report_error(PHASE_SEMANTIC, statement->line,
+                     "scanf: conversion %d cannot read into a bool variable (read an int instead)",
+                     number);
+    }
+    /* printf("%d", b) with a bool b is fine: C prints it as 0 or 1 */
+}
+
+/*
+ * C only: a printf / scanf format string must match its values, in order:
+ *     printf("%d %f\n", x, y);   x must be int (or bool), y must be float
+ *     scanf("%d %f", &x, &y);    the same, and bool cannot be read
+ * "%%" is a percent sign, not a conversion.
+ * The values are statement->value, statement->value->next, ...
+ * (their types were stored in expr_type by the caller).
+ */
+static void check_format(ASTNode *statement, const char *function, int is_scanf)
+{
+    const char *format = statement->literal;
+    ASTNode *value = statement->value;
+    ASTNode *item;
+    int value_count = 0;
     int conversion_count = 0;
-    char conversion = ' ';   /* the letter after the (first) % */
     int i;
 
+    for (item = statement->value; item != NULL; item = item->next)
+        value_count++;
+
     for (i = 0; format[i] != '\0'; i++) {
+        char conversion;
+
         if (format[i] != '%')
             continue;
-        if (format[i + 1] == '%') {      /* "%%" */
-            i++;
-            continue;
-        }
-        if (format[i + 1] != 'd' && format[i + 1] != 'i' && format[i + 1] != 'f') {
-            report_error(PHASE_SEMANTIC, print->line,
-                         "printf: unsupported conversion '%%%c' (supported: %%d, %%i, %%f)",
-                         format[i + 1]);
+        conversion = format[i + 1];
+        i++;
+        if (conversion == '%')
+            continue;   /* "%%" */
+        if (conversion != 'd' && conversion != 'i' && conversion != 'f') {
+            report_error(PHASE_SEMANTIC, statement->line,
+                         "%s: unsupported conversion '%%%c' (supported: %%d, %%i, %%f)",
+                         function, conversion);
             return;
         }
         conversion_count++;
-        conversion = format[i + 1];
-        i++;
+        if (value != NULL) {
+            check_conversion(statement, function, is_scanf, conversion, conversion_count,
+                             value->expr_type);
+            value = value->next;
+        }
     }
 
     if (conversion_count != value_count) {
-        report_error(PHASE_SEMANTIC, print->line,
-                     "printf: the format has %d conversion(s) but %d value(s) are given",
-                     conversion_count, value_count);
-        return;
+        report_error(PHASE_SEMANTIC, statement->line,
+                     "%s: the format has %d conversion(s) but %d value(s) are given",
+                     function, conversion_count, value_count);
     }
-    if (value_count == 0 || value_type == TYPE_ERROR)
-        return;
-
-    if (conversion == 'f' && value_type != TYPE_FLOAT)
-        report_error(PHASE_SEMANTIC, print->line,
-                     "printf: '%%f' expects a float value, but the value is %s",
-                     type_name(value_type));
-    if (conversion != 'f' && value_type == TYPE_FLOAT)
-        report_error(PHASE_SEMANTIC, print->line,
-                     "printf: '%%%c' expects an int value, but the value is float (use %%f)",
-                     conversion);
 }
 
 /* Print statement: check every expression in the list of items. */
 static void check_print(ASTNode *print)
 {
     ASTNode *item;
-    DataType value_type = TYPE_NONE;
 
     for (item = print->value; item != NULL; item = item->next) {
         /* strings and line breaks have nothing to check */
         if (item->kind == NODE_STRING_LITERAL || item->kind == NODE_NEWLINE)
             continue;
-        value_type = check_expression(item);
+        if (check_expression(item) == TYPE_SCANNER) {
+            report_error(PHASE_SEMANTIC, item->line, "a Scanner cannot be printed");
+            item->expr_type = TYPE_ERROR;
+        }
     }
 
     if (print->literal != NULL)     /* a C printf with a format string */
-        check_printf_format(print, value_type);
+        check_format(print, "printf", 0);
+}
+
+/* Read statement (read / scanf / cin): every target must be a declared variable. */
+static void check_read(ASTNode *read)
+{
+    ASTNode *target;
+    Symbol *symbol;
+
+    for (target = read->value; target != NULL; target = target->next) {
+        symbol = find_variable(target->name, target->line);
+        if (symbol == NULL) {
+            target->expr_type = TYPE_ERROR;
+            continue;
+        }
+        target->unique_name = copy_string(symbol->unique_name);
+        target->expr_type = symbol->type;
+        if (symbol->type == TYPE_SCANNER) {
+            report_error(PHASE_SEMANTIC, target->line,
+                         "cannot read a value into the Scanner '%s'", target->name);
+            target->expr_type = TYPE_ERROR;
+        }
+    }
+
+    if (read->literal != NULL)      /* a C scanf with a format string */
+        check_format(read, "scanf", 1);
+}
+
+/* return: in C / C++ main() returns int, so the value must be an int. */
+static void check_return(ASTNode *statement)
+{
+    DataType type;
+
+    if (statement->value == NULL)
+        return;   /* "return;" - only allowed in Java, checked by the language checker */
+
+    type = check_expression(statement->value);
+    if (type != TYPE_ERROR && type != TYPE_INT)
+        report_error(PHASE_SEMANTIC, statement->line,
+                     "type mismatch: main() returns int, but the return value is %s",
+                     type_name(type));
 }
 
 static void check_statement(ASTNode *statement)
@@ -346,6 +421,16 @@ static void check_statement(ASTNode *statement)
             break;
         case NODE_PRINT:
             check_print(statement);
+            break;
+        case NODE_READ:
+            check_read(statement);
+            break;
+        case NODE_MAIN:
+            /* the body of main() is a block, so it gets its own scope */
+            check_statement(statement->body);
+            break;
+        case NODE_RETURN:
+            check_return(statement);
             break;
         case NODE_BLOCK:
             /* a { } block has its own scope */

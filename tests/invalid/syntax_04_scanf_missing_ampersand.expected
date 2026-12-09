@@ -1,0 +1,7 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+Line 3: Syntax error: unexpected identifier ('n'), expecting '&'
+
+Compilation failed: 0 lexical error(s), 1 syntax error(s), 0 language error(s).
+Later phases were skipped.

@@ -30,6 +30,7 @@ typedef enum {
     TYPE_INT,     /* int                                                    */
     TYPE_FLOAT,   /* float  (written "double" in Java)                      */
     TYPE_BOOL,    /* bool   (written "boolean" in Java)                     */
+    TYPE_SCANNER, /* Java only: a Scanner that reads input (Scanner sc = new Scanner(System.in);) */
     TYPE_ERROR,   /* "this expression already had an error" - stops duplicate messages */
     TYPE_NONE     /* "not an expression" (e.g. a statement node, a string)  */
 } DataType;

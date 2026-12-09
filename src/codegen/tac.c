@@ -125,6 +125,17 @@ static char *generate_unary_op(ASTNode *expr)
     return result;
 }
 
+/* Java  sc.nextInt() : read the next input value into a new temporary */
+static char *generate_input(ASTNode *expr)
+{
+    char line[300];
+    char *result = new_temp();
+    (void) expr;   /* which Scanner it is does not matter: there is only one input */
+    snprintf(line, sizeof(line), "read %s", result);
+    emit(line);
+    return result;
+}
+
 static char *generate_expression(ASTNode *expr)
 {
     switch (expr->kind) {
@@ -138,6 +149,8 @@ static char *generate_expression(ASTNode *expr)
             return generate_binary_op(expr);
         case NODE_UNARY_OP:
             return generate_unary_op(expr);
+        case NODE_INPUT:
+            return generate_input(expr);
         default:
             return copy_string("?");                /* never happens for checked code */
     }
@@ -229,11 +242,71 @@ static void generate_while(ASTNode *statement)
 }
 
 /*
- * Output. Every language's print statement becomes the same TAC:
+ * C printf / scanf are function calls. In TAC a call is written as
+ *     param "%d %f\n"        each argument, in order
+ *     param t1
+ *     param y
+ *     call printf, 3         the function and the number of arguments
+ * For scanf the arguments are addresses:  param &x  (where to store the value).
+ * Expressions in the arguments are computed first, then the params follow.
+ */
+#define MAX_CALL_ARGUMENTS 32
+
+static void generate_call(const char *function, const char *format, ASTNode *values,
+                          int pass_addresses)
+{
+    char line[600];
+    char *places[MAX_CALL_ARGUMENTS];
+    int count = 0;
+    int i;
+    ASTNode *value;
+
+    for (value = values; value != NULL && count < MAX_CALL_ARGUMENTS; value = value->next) {
+        if (pass_addresses)
+            places[count] = copy_string(value->unique_name);   /* scanf: a variable */
+        else
+            places[count] = generate_expression(value);       /* printf: any expression */
+        count++;
+    }
+
+    snprintf(line, sizeof(line), "param %s", format);
+    emit(line);
+    for (i = 0; i < count; i++) {
+        snprintf(line, sizeof(line), "param %s%s", pass_addresses ? "&" : "", places[i]);
+        emit(line);
+        free(places[i]);
+    }
+    snprintf(line, sizeof(line), "call %s, %d", function, count + 1);
+    emit(line);
+}
+
+/*
+ * Input. read / cin become one instruction per variable:
+ *     read x
+ * C scanf becomes a call (see generate_call). Java's sc.nextInt() is an
+ * expression: see generate_input.
+ */
+static void generate_read(ASTNode *read)
+{
+    char line[300];
+    ASTNode *target;
+
+    if (read->literal != NULL) {
+        generate_call("scanf", read->literal, read->value, 1);
+        return;
+    }
+    for (target = read->value; target != NULL; target = target->next) {
+        snprintf(line, sizeof(line), "read %s", target->unique_name);
+        emit(line);
+    }
+}
+
+/*
+ * Output. MiniLang print, C++ cout and Java println become:
  *     print x            a value
  *     print "text"       a string
  *     print "\n"         a line break (endl, or the end of println)
- *     print "%d\n", x    C printf: the format string and the value
+ * C printf becomes a call (see generate_call).
  */
 static void generate_print(ASTNode *print)
 {
@@ -241,16 +314,8 @@ static void generate_print(ASTNode *print)
     ASTNode *item;
     char *place;
 
-    /* C printf: one instruction with the format string */
     if (print->literal != NULL) {
-        if (print->value == NULL) {
-            snprintf(line, sizeof(line), "print %s", print->literal);
-        } else {
-            place = generate_expression(print->value);
-            snprintf(line, sizeof(line), "print %s, %s", print->literal, place);
-            free(place);
-        }
-        emit(line);
+        generate_call("printf", print->literal, print->value, 0);
         return;
     }
 
@@ -267,6 +332,22 @@ static void generate_print(ASTNode *print)
         }
         emit(line);
     }
+}
+
+/*  return x   (C / C++)   or   return   (Java's void main) */
+static void generate_return(ASTNode *statement)
+{
+    char line[300];
+    char *place;
+
+    if (statement->value == NULL) {
+        emit("return");
+        return;
+    }
+    place = generate_expression(statement->value);
+    snprintf(line, sizeof(line), "return %s", place);
+    emit(line);
+    free(place);
 }
 
 static void generate_statement(ASTNode *statement)
@@ -296,6 +377,23 @@ static void generate_statement(ASTNode *statement)
 
         case NODE_PRINT:
             generate_print(statement);
+            break;
+
+        case NODE_READ:
+            generate_read(statement);
+            break;
+
+        case NODE_MAIN:
+            /* a label marks where the program starts; then the body */
+            if (statement->name != NULL && strcmp(statement->name, "main") != 0)
+                fprintf(output, "%s.main:\n", statement->name);   /* Java: Main.main: */
+            else
+                fprintf(output, "main:\n");
+            generate_statement(statement->body);
+            break;
+
+        case NODE_RETURN:
+            generate_return(statement);
             break;
 
         case NODE_BLOCK:

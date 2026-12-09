@@ -1,0 +1,51 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int a  (line 2)
+  Declaration: int b  (line 3)
+  Read  (line 4)
+    Format: "%d"
+    Identifier: a
+  Print  (line 5)
+    Format: "got %d\n"
+    Identifier: a
+  Read  (line 6)
+    Format: "%d"
+    Identifier: b
+  Print  (line 7)
+    Format: "got %d\n"
+    Identifier: b
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+a            int      global         0      2      a
+b            int      global         0      3      b
+
+========== THREE ADDRESS CODE ==========
+    param "%d"
+    param &a
+    call scanf, 2
+    param "got %d\n"
+    param a
+    call printf, 2
+    param "%d"
+    param &b
+    call scanf, 2
+    param "got %d\n"
+    param b
+    call printf, 2
+
+Compilation successful.
+
+========== PROGRAM OUTPUT ==========
+got 42
+========== END OF OUTPUT ==========
+Runtime error at line 6: the program wants to read a value, but there is no more input (on the web page, type the input in the Input box before pressing Run)

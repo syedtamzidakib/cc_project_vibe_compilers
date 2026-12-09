@@ -74,9 +74,14 @@ L2:
     t6 = (float) sum
     t7 = t6 / t5
     average = t7
-    print "Sum and average:\n"
-    print "%d\n", sum
-    print "%f\n", average
+    param "Sum and average:\n"
+    call printf, 1
+    param "%d\n"
+    param sum
+    call printf, 2
+    param "%f\n"
+    param average
+    call printf, 2
 
 Compilation successful.
 

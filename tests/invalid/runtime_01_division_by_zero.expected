@@ -43,17 +43,22 @@ x            int      global         0      2      x
 
 ========== THREE ADDRESS CODE ==========
     x = 0
-    print "before\n"
+    param "before\n"
+    call printf, 1
     t1 = x != 0
     t2 = 10 / x
     t3 = t2 > 1
     t4 = t1 && t3
     ifFalse t4 goto L1
-    print "never\n"
+    param "never\n"
+    call printf, 1
 L1:
     t5 = 10 / x
-    print "%d\n", t5
-    print "after\n"
+    param "%d\n"
+    param t5
+    call printf, 2
+    param "after\n"
+    call printf, 1
 
 Compilation successful.
 

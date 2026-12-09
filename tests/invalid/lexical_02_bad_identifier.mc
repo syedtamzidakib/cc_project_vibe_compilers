@@ -1,3 +1,3 @@
-// Lexical error: an identifier cannot start with a digit; single & is not an operator
+// Lexical errors: an identifier cannot start with a digit; ^ is not an operator
 int 2count;
-bool a = true & false;
+bool a = true ^ false;

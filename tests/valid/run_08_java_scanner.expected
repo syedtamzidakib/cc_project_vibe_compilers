@@ -1,0 +1,97 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: Java
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  JavaClass: Main, method: public static void main  (line 5)
+    Block
+      Declaration: Scanner sc  (line 6)
+      Declaration: int n  (line 7)
+        Initial value:
+          Input: sc.nextInt()
+      Declaration: double sum  (line 8)
+        Initial value:
+          FloatLiteral: 0.0
+      Declaration: int i  (line 9)
+        Initial value:
+          IntLiteral: 0
+      While  (line 10)
+        Condition:
+          BinaryOp: <
+            Identifier: i
+            Identifier: n
+        Body:
+          Block
+            Assign: sum  (line 11)
+              BinaryOp: +
+                Identifier: sum
+                Input: sc.nextDouble()
+            Assign: i  (line 12)
+              BinaryOp: +
+                Identifier: i
+                IntLiteral: 1
+      Declaration: boolean show  (line 14)
+        Initial value:
+          Input: sc.nextBoolean()
+      If  (line 15)
+        Condition:
+          Identifier: show
+        Then:
+          Block
+            Print  (line 16)
+              String: "average:"
+              Newline
+            Print  (line 17)
+              BinaryOp: /
+                Identifier: sum
+                Identifier: n
+              Newline
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+sc           Scanner  block #1       1      6      sc
+n            int      block #1       1      7      n
+sum          double   block #1       1      8      sum
+i            int      block #1       1      9      i
+show         boolean  block #1       1      14     show
+
+========== THREE ADDRESS CODE ==========
+Main.main:
+    read t1
+    n = t1
+    sum = 0.0
+    i = 0
+L1:
+    t2 = i < n
+    ifFalse t2 goto L2
+    read t3
+    t4 = sum + t3
+    sum = t4
+    t5 = i + 1
+    i = t5
+    goto L1
+L2:
+    read t6
+    show = t6
+    ifFalse show goto L3
+    print "average:"
+    print "\n"
+    t7 = (double) n
+    t8 = sum / t7
+    print t8
+    print "\n"
+L3:
+
+Compilation successful.
+
+========== PROGRAM OUTPUT ==========
+average:
+3.0
+========== END OF OUTPUT ==========
+Program finished normally.

@@ -1,0 +1,70 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C++
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  Declaration: int age  (line 2)
+  Declaration: float height  (line 3)
+  Declaration: bool student  (line 4)
+  Read  (line 5)
+    Identifier: age
+    Identifier: height
+  Read  (line 6)
+    Identifier: student
+  Print  (line 7)
+    String: "age "
+    Identifier: age
+    String: ", height "
+    Identifier: height
+    String: ", student "
+    Identifier: student
+    Newline
+  If  (line 8)
+    Condition:
+      BinaryOp: &&
+        BinaryOp: >=
+          Identifier: age
+          IntLiteral: 18
+        Identifier: student
+    Then:
+      Print  (line 9)
+        String: "adult student"
+        Newline
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+age          int      global         0      2      age
+height       float    global         0      3      height
+student      bool     global         0      4      student
+
+========== THREE ADDRESS CODE ==========
+    read age
+    read height
+    read student
+    print "age "
+    print age
+    print ", height "
+    print height
+    print ", student "
+    print student
+    print "\n"
+    t1 = age >= 18
+    t2 = t1 && student
+    ifFalse t2 goto L1
+    print "adult student"
+    print "\n"
+L1:
+
+Compilation successful.
+
+========== PROGRAM OUTPUT ==========
+age 20, height 1.75, student 1
+adult student
+========== END OF OUTPUT ==========
+Program finished normally.

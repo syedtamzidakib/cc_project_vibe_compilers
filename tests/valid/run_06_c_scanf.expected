@@ -1,0 +1,78 @@
+
+========== LEXICAL AND SYNTAX ANALYSIS ==========
+Language: C
+No lexical, syntax or language errors.
+
+========== ABSTRACT SYNTAX TREE ==========
+Program
+  MainFunction: int main()  (line 4)
+    Block
+      Declaration: int a  (line 5)
+      Declaration: int b  (line 6)
+      Declaration: float price  (line 7)
+      Read  (line 8)
+        Format: "%d %d"
+        Identifier: a
+        Identifier: b
+      Read  (line 9)
+        Format: "%f"
+        Identifier: price
+      Print  (line 10)
+        Format: "a = %d, b = %d, sum = %d\n"
+        Identifier: a
+        Identifier: b
+        BinaryOp: +
+          Identifier: a
+          Identifier: b
+      Print  (line 11)
+        Format: "price = %f, total = %f, 100%%\n"
+        Identifier: price
+        BinaryOp: *
+          Identifier: price
+          BinaryOp: +
+            Identifier: a
+            Identifier: b
+      Return  (line 12)
+        IntLiteral: 0
+
+========== SEMANTIC ANALYSIS ==========
+No semantic errors.
+
+========== SYMBOL TABLE ==========
+Name         Type     Scope          Level  Line   TAC name
+----         ----     -----          -----  ----   --------
+a            int      block #1       1      5      a
+b            int      block #1       1      6      b
+price        float    block #1       1      7      price
+
+========== THREE ADDRESS CODE ==========
+main:
+    param "%d %d"
+    param &a
+    param &b
+    call scanf, 3
+    param "%f"
+    param &price
+    call scanf, 2
+    t1 = a + b
+    param "a = %d, b = %d, sum = %d\n"
+    param a
+    param b
+    param t1
+    call printf, 4
+    t2 = a + b
+    t3 = (float) t2
+    t4 = price * t3
+    param "price = %f, total = %f, 100%%\n"
+    param price
+    param t4
+    call printf, 3
+    return 0
+
+Compilation successful.
+
+========== PROGRAM OUTPUT ==========
+a = 3, b = 4, sum = 7
+price = 1.250000, total = 8.750000, 100%
+========== END OF OUTPUT ==========
+Program finished normally.

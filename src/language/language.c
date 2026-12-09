@@ -35,10 +35,23 @@ static const FeatureInfo feature_table[FEATURE_COUNT] = {
     /* FEAT_PRINTF              */ { "printf()",                            IN_C },
     /* FEAT_COUT                */ { "cout",                                IN_CPP },
     /* FEAT_JAVA_PRINT          */ { "System.out.println()",                IN_JAVA },
+    /* FEAT_MINI_READ           */ { "the 'read' statement",                IN_MINI },
+    /* FEAT_SCANF               */ { "scanf()",                             IN_C },
+    /* FEAT_CIN                 */ { "cin",                                 IN_CPP },
+    /* FEAT_SCANNER             */ { "Scanner",                             IN_JAVA },
     /* FEAT_TYPE_FLOAT          */ { "the type 'float'",                    IN_MINI | IN_C | IN_CPP },
     /* FEAT_TYPE_BOOL           */ { "the type 'bool'",                     IN_MINI | IN_C | IN_CPP },
     /* FEAT_TYPE_DOUBLE         */ { "the type 'double'",                   IN_JAVA },
     /* FEAT_TYPE_BOOLEAN        */ { "the type 'boolean'",                  IN_JAVA },
+    /* FEAT_C_HEADER            */ { "a C header file",                     IN_C },
+    /* FEAT_CPP_HEADER          */ { "a C++ header file",                   IN_CPP },
+    /* FEAT_USING_NAMESPACE     */ { "'using namespace std;'",              IN_CPP },
+    /* FEAT_STD_PREFIX          */ { "the 'std::' prefix",                  IN_CPP },
+    /* FEAT_JAVA_IMPORT         */ { "'import'",                            IN_JAVA },
+    /* FEAT_MAIN_FUNCTION       */ { "an 'int main()' function",            IN_C | IN_CPP },
+    /* FEAT_JAVA_CLASS          */ { "a class with 'public static void main'", IN_JAVA },
+    /* FEAT_RETURN_VALUE        */ { "'return' with a value",               IN_C | IN_CPP },
+    /* FEAT_RETURN_VOID         */ { "'return' without a value",            IN_JAVA },
 };
 
 /*
@@ -123,6 +136,17 @@ static const char *how_to_print(void)
     }
 }
 
+/* How to read input in the selected language (used in error hints). */
+static const char *how_to_read(void)
+{
+    switch (current_language) {
+        case LANG_C:    return "scanf(\"%d\", &x);";
+        case LANG_CPP:  return "cin >> x;";
+        case LANG_JAVA: return "x = sc.nextInt();  (after: Scanner sc = new Scanner(System.in);)";
+        default:        return "read x;";
+    }
+}
+
 void language_use_feature(Feature feature, int line)
 {
     const FeatureInfo *info = &feature_table[feature];
@@ -141,10 +165,71 @@ void language_use_feature(Feature feature, int line)
                      "%s is not part of %s (it belongs to %s). In %s, print with: %s",
                      info->description, language_name(current_language), languages,
                      language_name(current_language), how_to_print());
+    } else if (feature == FEAT_MINI_READ || feature == FEAT_SCANF ||
+               feature == FEAT_CIN || feature == FEAT_SCANNER) {
+        report_error(PHASE_LANGUAGE, line,
+                     "%s is not part of %s (it belongs to %s). In %s, read input with: %s",
+                     info->description, language_name(current_language), languages,
+                     language_name(current_language), how_to_read());
     } else {
         report_error(PHASE_LANGUAGE, line,
                      "%s is not part of %s (it belongs to %s)",
                      info->description, language_name(current_language), languages);
+    }
+}
+
+void language_include(const char *header, int line)
+{
+    if (strcmp(header, "stdio.h") == 0 || strcmp(header, "stdbool.h") == 0 ||
+        strcmp(header, "stdlib.h") == 0) {
+        language_use_feature(FEAT_C_HEADER, line);
+    } else if (strcmp(header, "iostream") == 0 || strcmp(header, "bits/stdc++.h") == 0) {
+        language_use_feature(FEAT_CPP_HEADER, line);
+    } else {
+        report_error(PHASE_LANGUAGE, line,
+                     "header <%s> is not supported (supported: <stdio.h>, <stdbool.h>, "
+                     "<stdlib.h> for C; <iostream> for C++)", header);
+    }
+}
+
+void language_check_structure(ASTNode *program)
+{
+    ASTNode *item;
+    int main_count = 0;
+    int reported_statement = 0;
+    int reported_declaration = 0;
+
+    for (item = program->statements; item != NULL; item = item->next) {
+        if (item->kind == NODE_MAIN) {
+            main_count++;
+            if (main_count == 2)
+                report_error(PHASE_LANGUAGE, item->line, "a program can only have one main()");
+        }
+    }
+    if (main_count == 0)
+        return;   /* written like the manual's sample: everything at the top level is fine */
+
+    /*
+     * With a main() / class, statements outside it make no sense: real C,
+     * C++ and Java do not allow them. Report only the first one of each kind.
+     */
+    for (item = program->statements; item != NULL; item = item->next) {
+        if (item->kind == NODE_MAIN)
+            continue;
+        if (item->kind == NODE_DECLARATION) {
+            /* C and C++ allow global variables; Java has no variables outside a class */
+            if (current_language == LANG_JAVA && !reported_declaration) {
+                report_error(PHASE_LANGUAGE, item->line,
+                             "in Java, variables must be declared inside the class's main() "
+                             "when the program has a class");
+                reported_declaration = 1;
+            }
+        } else if (!reported_statement) {
+            report_error(PHASE_LANGUAGE, item->line,
+                         "this statement is outside main(): when a program has a main() "
+                         "function (or a Java class), all statements must be inside it");
+            reported_statement = 1;
+        }
     }
 }
 
