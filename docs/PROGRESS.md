@@ -14,7 +14,7 @@ _Last updated: 2026-11-26_
 | Run programs: `mcc --run` (interpreter for the checked AST) | done |
 | Build: `make`, `build_windows.bat`; Makefile also targets Linux | done (Linux not tested here) |
 | Tests: 59 programs with expected output, `make test` | 59 / 59 pass |
-| README, REPORT (incl. chapter 10A), GRAMMAR, DECISIONS, DEMO, VIVA_PREP, GIT_PLAN | done |
+| README, REPORT (incl. chapter 10A), GRAMMAR, DECISIONS, DEMO, GIT_PLAN | done |
 | Bonus: GUI (web), unary minus, Graphviz `--dot`, improved error hints | done |
 
 ## Still to do (team)
@@ -23,7 +23,7 @@ _Last updated: 2026-11-26_
 - Create the GitHub repo and commit in stages by all three members (`docs/GIT_PLAN.md`).
 - Take the screenshots listed in `docs/screenshots/README.md`.
 - Presentation slides (manual §11, §13) — not made yet.
-- Study each module; practise with `docs/VIVA_PREP.md` and `docs/DEMO.md`.
+- Study each module and practise with `docs/DEMO.md`.
 
 ## Environment used
 Windows 11 · gcc 16.2.0 (MinGW-w64) · win_flex 2.6.4 · win_bison 3.8.2 · GNU Make 3.81 · Python 3.13.

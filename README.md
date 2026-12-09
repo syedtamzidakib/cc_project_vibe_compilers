@@ -160,7 +160,7 @@ cc_project_vibe_compilers/
 ├── tests/
 │   ├── valid/                    programs that must compile (+ .expected output, .input)
 │   └── invalid/                  programs that must be rejected (+ .expected output, .input)
-├── docs/                         report, grammar, design decisions, demo, viva notes, roadmap
+├── docs/                         report, grammar, design decisions, demo notes
 │   └── screenshots/              screenshots for the report
 ├── tools/
 │   └── make_zip.py               packs the project into one zip file (make dist)
@@ -174,7 +174,7 @@ cc_project_vibe_compilers/
 └── run_tests.py                  test runner
 ```
 
-For more detail, see [docs/REPORT.md](docs/REPORT.md), [docs/GRAMMAR.md](docs/GRAMMAR.md), [docs/DECISIONS.md](docs/DECISIONS.md), [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md), [docs/DEMO.md](docs/DEMO.md), and [docs/VIVA_PREP.md](docs/VIVA_PREP.md).
+For more detail, see [docs/REPORT.md](docs/REPORT.md), [docs/GRAMMAR.md](docs/GRAMMAR.md), [docs/DECISIONS.md](docs/DECISIONS.md), [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md), and [docs/DEMO.md](docs/DEMO.md).
 
 ## Limitations
 
