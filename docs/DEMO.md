@@ -59,7 +59,7 @@ Point out: line numbers, clear descriptions, and **no TAC** is produced when the
 ```
 make test
 ```
-43 tests: 12 valid (6 MiniLang + 2 each C, C++, Java), 4 run tests (program output checked), 3 lexical, 3 syntax, 6 semantic (one per rule of manual §4.5), 7 wrong-language, 4 language-specific, 1 for `#include`/`main()`, 3 runtime errors.
+59 tests: 15 valid (6 MiniLang + 3 each C, C++, Java), 8 run tests (program output checked, 4 of them with input), 3 lexical, 4 syntax, 6 semantic (one per rule of manual §4.5), 8 wrong-language, 6 language-specific, 4 program-structure, 5 runtime errors.
 
 ## 6. Bonus: Graphviz AST (optional)
 ```
@@ -69,8 +69,7 @@ dot -Tpng ast.dot -o ast.png
 (Only if Graphviz is installed; otherwise show the `.dot` text.)
 
 ## 6b. Web version and multiple languages (≈3 min)
-With XAMPP: start Apache and open http://localhost/vibe-compilers/ (see `docs/XAMPP.md`).
-Without XAMPP:
+Open the live site **https://vibe-compilers.onrender.com** (open it a minute before the demo: the free plan sleeps and takes about a minute to wake up). Fallback without internet:
 ```
 make web
 ```
@@ -80,6 +79,8 @@ and open http://127.0.0.1:8000 in the browser.
 3. Load the C++ and Java samples: the same program in each language gives the same TAC structure. One back half, several front-ends.
 4. Load `errors.mc` (MiniLang): semantic errors, pipeline stops at *Semantic*. Click a problem to jump to its line.
 5. Type a mistake live (e.g. delete a `;`) and press Ctrl+Enter.
+6. **Input:** load `ScannerAverage.java` (the Input box fills with `3`, `1.5 2.5 5`, `true`) and press Run: the terminal shows `average: 3.0`. Change the input to `2 10 20 true` and run again (`15.0`). Delete part of the input: a runtime error says there is no more input.
+7. **Full programs:** load `full_program.c`: `#include`, `int main()`, `return 0;` and a `printf` with three values all work; statements-only programs keep working too.
 
 Command-line equivalent:
 ```
@@ -108,6 +109,10 @@ Things the instructor may try, and what our compiler does:
 | `-x`, `!flag` | accepted (unary operators) |
 | `x++`, `for`, functions, arrays | **not supported** (not in the manual's language; §14 bonus only) |
 | C code with `printf("%d", 2.5)` | semantic error: `%d` expects int |
-| `#include <stdio.h>` or `int main() { ... }` | rejected: not part of the language (write statements directly, like the manual's sample) |
+| `#include <stdio.h>` + `int main() { ... return 0; }` | accepted (optional); a statement outside `main()` is a language error |
+| `#include <iostream>` in C | language error: a C++ header |
+| `printf("%d %d\n", a);` | semantic error: 2 conversions but 1 value |
+| `scanf("%d", x);` (no `&`) | syntax error: expecting '&' |
+| `cin >> x;` with no input given | runtime error: no more input (type it in the Input box) |
 | Java with `float f = 1.5;` | language error: use `double` in Java |
 | Any program in the wrong language mode | language errors + "looks like X" hint |

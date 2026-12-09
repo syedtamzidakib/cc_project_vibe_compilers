@@ -123,7 +123,8 @@ Assignment requires equal types, except that an int value may be stored in a flo
 | `src/symbol_table/symtab.[ch]` | Symbol table and scopes |
 | `src/semantic/semantic.[ch]` | Scope and type checking |
 | `src/codegen/tac.[ch]` | Three Address Code generation |
-| `web/server.py`, `web/public/` | Web version (Python server; page; PHP API for XAMPP) |
+| `web/server.py`, `web/public/` | Web version (Python server and page; deployed on Render with `Dockerfile`, `render.yaml`) |
+| `src/interpreter/interpreter.[ch]` | Runs checked programs (`--run`): input, output, runtime errors |
 
 ## 5. Lexer Design
 
@@ -359,17 +360,19 @@ L4:
 One compiler that accepts **MiniLang, C, C++ and Java**, each with its own syntax, while using **one lexer file and one parser file**. Compiling a program as the wrong language must give an error.
 
 ### 10A.2 What differs between the languages
-All four languages are written like the manual's sample program (§5.5): declarations and statements from top to bottom, with no `#include` lines, no `main()` function and no `class`. They implement exactly the features of manual §5. The only differences are:
+All four languages implement the features of manual §5, plus reading input. A program may be written like the manual's sample program (§5.5), with declarations and statements from top to bottom, **or** like a normal C, C++ or Java program: `#include`, `using namespace std;`, `int main()`, `import` and a Java `class` are optional. The differences are:
 
 | | MiniLang | C | C++ | Java |
 |---|---|---|---|---|
-| Output | `print x;` | `printf("%d\n", x);` | `cout << x << endl;` | `System.out.println(x);` |
+| Output | `print x;` | `printf("%d %f\n", a, b);` | `cout << x << endl;` | `System.out.println(x);` |
+| Input | `read a, b;` | `scanf("%d %f", &a, &b);` | `cin >> a >> b;` | `int n = sc.nextInt();` (after `Scanner sc = new Scanner(System.in);`) |
 | Type names | int, float, bool | int, float, bool | int, float, bool | int, double, boolean |
+| Optional structure | – | `#include <stdio.h>`, `int main() { ... return 0; }` | `#include <iostream>`, `using namespace std;`, `int main()`, `std::` | `import java.util.Scanner;`, `public class Main { public static void main(String[] args) { ... } }` |
 
 Everything else (declarations, expressions, `if`, `if-else`, `while`, blocks, scoping, type rules) is identical and shared.
 
 ### 10A.3 Design: accept the union, then check the language
-- The **lexer** knows the keywords and symbols of all four languages (`print`, `printf`, `cout`, `endl`, `System`, `out`, `println`, `double`, `boolean`, `<<`, strings).
+- The **lexer** knows the keywords and symbols of all four languages (`print`, `printf`, `cout`, `endl`, `System`, `out`, `println`, `read`, `scanf`, `cin`, `Scanner`, `nextInt`, `main`, `class`, `#include <...>`, `double`, `boolean`, `<<`, `>>`, `&`, strings).
 - The **grammar** accepts the union of all four languages' constructs (`GRAMMAR.md` §5).
 - Each language-specific rule's action calls the **language checker**, e.g. `language_use_feature(FEAT_PRINTF, line)`.
 - The checker holds one table: for every feature, the set of languages that allow it, stored as a **bit mask** (MiniLang = 1, C = 2, C++ = 4, Java = 8). If `allowed & bit(selected) == 0`, it reports a *Language error*.
@@ -385,17 +388,31 @@ Hint: this code looks like C, but the selected language is C++.
 ```
 
 Language-specific checks:
-- C: the `printf` format must match the value (`%d` for int/bool, `%f` for float, same number of conversions as values).
-- Java: `float` and `bool` are not allowed (use `double` and `boolean`); C/C++ do not accept `double` and `boolean`.
+- C: `printf` and `scanf` formats must match their values in order (`%d` for int, also bool for printf; `%f` for float; as many conversions as values); `scanf` needs `&` before each variable and cannot read a bool.
+- Java: `float` and `bool` are not allowed (use `double` and `boolean`); C/C++ do not accept `double` and `boolean`. `x.nextInt()` needs `x` to be a `Scanner`.
+- Headers belong to one language (`<stdio.h>` is C, `<iostream>` is C++).
+- Structure: when a program has a `main()` or a Java class, every statement must be inside it (C/C++ may keep global variables outside); `main()` must return `int` in C/C++.
 
 ### 10A.4 Shared back half
-After the language check, all four languages produce the **same AST node kinds** (plus `String` and `Newline` for print items). So the symbol table, semantic analyzer and TAC generator are shared. Only small details depend on the language: Java type names in messages and `(double)` conversions. This shows why compilers use an intermediate representation: different front-ends, one back half.
+After the language check, all four languages produce the **same AST node kinds** (plus `String` and `Newline` for print items, `Read` for input statements, `Input` for Java's `sc.nextInt()`, and `Main`/`Return` for programs with a main). So the symbol table, semantic analyzer and TAC generator are shared. Only small details depend on the language: Java type names in messages and `(double)` conversions. This shows why compilers use an intermediate representation: different front-ends, one back half.
 
-TAC for the C sample's output statement: `print "%d\n", y`. For C++ `cout << "y = " << y << endl;`:
+C's `printf` and `scanf` are written as TAC function calls; `cout << "y = " << y << endl;` and `cin >> a;` become simple instructions:
 ```
-    print "y = "
+    param "%d %f\n"          printf("%d %f\n", a, b * 2);
+    param a
+    t1 = b * 2
+    param t1
+    call printf, 3
+
+    param "%d"               scanf("%d", &n);
+    param &n
+    call scanf, 2
+
+    print "y = "             cout << "y = " << y << endl;
     print y
     print "\n"
+
+    read a                   cin >> a;
 ```
 
 ### 10A.5 Web version
@@ -405,21 +422,22 @@ TAC for the C sample's output statement: `print "%d\n", y`. For C++ `cout << "y 
 
 Start it with `make web` (or `python web/server.py`) and open http://127.0.0.1:8000.
 
-**Hosting with XAMPP.** The same page also runs on Apache + PHP: `web/public/api/compile.php` and `examples.php` do exactly what the Python server does (save the code, run `mcc --lang L --tokens --run`, parse the output into JSON). The page uses relative URLs (`api/compile.php`), so it works under both. `make dist` packs the project, including the built `mcc.exe`, into `dist/vibe-compilers.zip`, ready to extract into XAMPP's `htdocs` folder. See `docs/XAMPP.md`.
+**Online on Render (Docker).** The same server runs on the internet at <https://vibe-compilers.onrender.com>. The `Dockerfile` starts from a small Linux image with Python, installs Flex, Bison and GCC, builds the compiler with `make`, runs **all tests** (if one fails, nothing is deployed), and starts `web/server.py` as a non-root user, listening on `0.0.0.0` and the port Render provides (`HOST`/`PORT` environment variables). `render.yaml` describes the service, so Render rebuilds the site after every push. GitHub Actions also builds and tests on Linux and builds the Docker image after every push.
 
 ### 10A.6 Running programs: interpreter and terminal
 The manual stops at TAC. To make the web version behave like an online compiler, `mcc --run` also **runs** the program after it passed every phase. `src/interpreter/interpreter.c` walks the checked, annotated AST, in the same recursive style as the semantic analyzer and the TAC generator:
 - every value is a `Value` (type + number); variables are stored by their TAC name, so shadowed variables stay separate;
 - `&&` and `||` stop early, as in C, C++ and Java, so `x != 0 && 10 / x > 1` is safe;
 - printing follows the selected language: C `printf` formats (`%d`, `%f` gives `2.500000`), C++ `cout` (bool prints `1`, `25.0` prints `25`), Java `println` (`true`, `25.0`), MiniLang `print` (one value per line);
-- division or `%` by zero and endless loops (more than 5,000,000 steps) stop the program with a runtime error and exit code 3.
+- division or `%` by zero and endless loops (more than 5,000,000 steps) stop the program with a runtime error and exit code 3;
+- input (`read`, `scanf`, `cin`, `sc.nextInt()`) is read from standard input as words separated by spaces or new lines; missing input or a word of the wrong type (`abc` for an int) is a runtime error. On the web page the text of the **Input** box is the program's standard input.
 
 The output is printed between `========== PROGRAM OUTPUT ==========` and `========== END OF OUTPUT ==========`. The web server cuts this part out before it looks for compiler errors, so a program that *prints* "Line 3: Syntax error" is not mistaken for one. The page shows it in a **terminal** panel under the editor, with "[Process finished normally]" or the runtime error, and a sixth pipeline stage, **Run**.
 
 The web page is branded **Vibe Compilers**; the command-line program is still `mcc`.
 
 ### 10A.7 Limitations of the extension
-The C/C++/Java modes cover only the manual's §5 features: no `#include`, `main()`, `class`, functions, arrays, `for`, input or string variables, and `printf` takes at most one value. The manual's strict type rules are applied in all modes (stricter than real C/C++). Words like `cout` or `println` are reserved in every mode.
+The C/C++/Java modes cover the manual's §5 features plus input and output: no user functions, arrays, `for` loops or string variables; `printf`/`scanf` support `%d`, `%i`, `%f` and `%%`. Input is given before the program runs (not interactive). The manual's strict type rules are applied in all modes (stricter than real C/C++). Words like `cout` or `println` are reserved in every mode.
 
 ## 11. Challenges
 
@@ -450,7 +468,7 @@ Tests live in `tests/valid/` (must compile, exit code 0) and `tests/invalid/` (m
 | `valid/05_dangling_else` | bodies without braces, else-if chain, dangling else | PASS |
 | `valid/06_full_program` | non-trivial program using every feature | PASS |
 | `invalid/lexical_01_invalid_characters` | `@ # $` | PASS — 3 lexical errors |
-| `invalid/lexical_02_bad_identifier` | `2count`, single `&` | PASS — 2 lexical errors |
+| `invalid/lexical_02_bad_identifier` | `2count`, `^` | PASS — 2 lexical errors |
 | `invalid/lexical_03_unterminated_comment` | `/*` never closed | PASS — 1 lexical error |
 | `invalid/syntax_01_missing_semicolon` | missing `;`, incomplete expression; recovery | PASS — 2 syntax errors |
 | `invalid/syntax_02_bad_condition` | broken conditions, declaration as if-body | PASS — 3 syntax errors |
@@ -471,14 +489,21 @@ Tests live in `tests/valid/` (must compile, exit code 0) and `tests/invalid/` (m
 | `invalid/lang_c_printf_errors` | printf format/value mismatches | PASS — 4 semantic errors |
 | `invalid/lang_cpp_java_types` | Java's `double`/`boolean` in C++ | PASS — 2 language errors |
 | `invalid/lang_java_c_types` | C's `float`/`bool` in Java | PASS — 2 language errors |
-| `invalid/structure_01_headers_not_supported` | `#include` and `int main()` | PASS — rejected (not part of the language) |
+| `valid/c_03`, `cpp_03`, `java_03_full_program` | optional `#include`, `using namespace std`, `import`, `int main()`, Java class, `printf` with 3 values | PASS |
+| `invalid/structure_01` … `structure_04` | statement outside `main()`, wrong/unknown header, Java variable outside the class, `main()` not returning int | PASS — language errors |
+| `invalid/lang_c_scanf_errors` | scanf format/variable mismatches, bool target, undeclared variable | PASS — 5 semantic errors |
+| `invalid/lang_java_scanner_errors` | `nextInt()` on a non-Scanner, undeclared Scanner, Scanner used as a value | PASS — 4 semantic errors |
+| `invalid/syntax_04_scanf_missing_ampersand` | `scanf("%d", n)` | PASS — "expecting '&'" |
+| `invalid/cross_input_styles` | scanf and read in C++ | PASS — language errors |
+| `valid/run_05` … `run_08` | input with `read`, `scanf`, `cin`, `Scanner` (with `.input` files) | PASS — e.g. `37.5`, `total = 8.750000`, `adult student`, `3.0` |
+| `invalid/runtime_04_bad_input`, `runtime_05_no_input` | `abc` for an int; reading past the end of the input | PASS — runtime errors, exit 3 |
 | `invalid/lang_java_semantic` | int condition, int/boolean mixing in Java | PASS — 3 semantic errors |
 | `valid/run_01` … `run_04` | `--run` in MiniLang, C, C++, Java: program output checked | PASS — e.g. `120`, `3.000000`, `Sum: 13`, `25.0` |
 | `invalid/runtime_01_division_by_zero` | runs until `10 / x` with x = 0 | PASS — prints "before", then runtime error, exit 3 |
 | `invalid/runtime_02_endless_loop` | `while (true)` | PASS — stopped after 5,000,000 steps |
 | `invalid/runtime_03_too_much_output` | prints in an endless loop | PASS — stopped after 100,000 characters of output |
 
-**Result: 43 / 43 tests passed (Windows 11, MinGW.org GCC 9.2.0, win_flex 2.6.4, win_bison 3.8.2).
+**Result: 59 / 59 tests passed** (Windows 11, MinGW.org GCC 9.2.0, win_flex 2.6.4, win_bison 3.8.2). GitHub Actions and the Docker build for Render run the same tests on Linux after every push.
 
 The web version was tested in a browser: compiling each example, switching C code to C++ (3 language errors, hint shown, lines marked), editing code and compiling with Ctrl+Enter, the AST/Symbol/TAC tabs, and the server API with empty code, an unknown language, an over-sized program and path-traversal URLs (all rejected or handled).
 

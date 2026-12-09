@@ -1,5 +1,7 @@
 # Vibe Compilers — Team Roadmap (start here)
 
+> **Update (December 2026):** after these steps the team added input for all languages, `printf` with many values, optional `#include` / `main()` / Java class, and online hosting on **Render with Docker**. XAMPP was dropped (`docs/XAMPP.md` and the PHP files were removed), so ignore the XAMPP parts below. The test suite now has **59** tests. See `README.md` and `docs/DECISIONS.md` (57-68).
+
 This is the step-by-step plan for our 3-member team, from "we have a zip file" to "submitted, presented, viva passed". Every step has a **number** and an **owner**, so we can split the work. Every step follows the **Compiler Construction Lab Project Manual**; the section in brackets, like (§9), says which part of the manual it comes from.
 
 > **Read Part A first.** Then everyone does Part B and Part C. Then follow Part D's commit steps **in order**: step 7 cannot be pushed before step 6.
@@ -433,7 +435,7 @@ For every step you commit:
 | compile and run | `.\mcc.exe --run examples\java\Sample.java` |
 | choose the language | `.\mcc.exe --lang cpp myprogram.txt` |
 | start the web page (Python) | `python web\server.py` → http://127.0.0.1:8000 |
-| start the web page (XAMPP) | see `docs/XAMPP.md` → http://localhost/vibe-compilers/ |
+| use the web page online | https://vibe-compilers.onrender.com (deployed with `Dockerfile` + `render.yaml`) |
 | make a new zip | `make dist` (or `python tools\make_zip.py`) |
 | see what changed | `git status` |
 | get the others' work | `git pull` |

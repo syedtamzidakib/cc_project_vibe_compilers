@@ -180,10 +180,16 @@ Everything: the AST node kinds, symbol table, semantic analyzer and TAC generato
 We apply the manual's strict type rules in every mode (documented as a limitation; real C allows it).
 
 **Q: What C/C++/Java-specific checks are there?**
-C's `printf` format must match the value (`%d` for int, `%f` for float). Java uses `double`/`boolean` instead of `float`/`bool`. Each language prints in its own way.
+C's `printf` and `scanf` formats must match their values in order (`%d` for int, `%f` for float, as many conversions as values), and `scanf` needs `&` before each variable. Java uses `double`/`boolean` instead of `float`/`bool`, and `x.nextInt()` needs `x` to be a `Scanner`. `<stdio.h>` belongs to C and `<iostream>` to C++. Each language prints and reads in its own way.
 
-**Q: Why are there no `#include` lines, `main()` or classes?**
-The manual's language (§5) has none of these: a program is just declarations and statements, like the sample in §5.5. We implement exactly that in every language mode; only printing and Java's type names differ. `#include` is a lexical error (`#` is not a character of the language).
+**Q: Are `#include`, `main()` and Java classes needed?**
+No, they are optional. The manual's language (§5) is just declarations and statements, like the sample in §5.5, and that still works in every mode. But a program may also look like normal C, C++ or Java, with `#include`, `using namespace std;`, `int main() { ... return 0; }`, `import` and a class with `public static void main`. If a program has a `main()`, every statement must be inside it (C/C++ may keep global variables outside); the language checker reports a statement outside it.
+
+**Q: How does input work in each language?**
+MiniLang `read a, b;`, C `scanf("%d %f", &a, &b);`, C++ `cin >> a >> b;`, Java `Scanner sc = new Scanner(System.in);` and then `int n = sc.nextInt();`. In Java the input is an *expression* (it has a value), so the grammar has `ID '.' 'nextInt' '(' ')'` as a kind of `expr`; the others are statements that list variables. All of them become a `Read` (or `Input`) node in the AST, `read x` (or `call scanf`) in the TAC, and read the next word of the input when the program runs.
+
+**Q: How is `printf("%d %f\n", a, b)` turned into TAC?**
+As a function call: first the expressions in the arguments are computed (temporaries), then one `param` per argument (`param "%d %f\n"`, `param a`, `param b`), then `call printf, 3`. `scanf` is the same with addresses: `param &a`.
 
 ## Running programs (`src/interpreter/`)
 
@@ -197,7 +203,10 @@ Like the other phases, recursively. `evaluate()` returns the value of an express
 The interpreter stops evaluating `&&` when the left side is false (short-circuit), as C, C++ and Java do.
 
 **Q: What runtime errors exist?**
-Division or remainder by zero, and programs running more than 5,000,000 steps (an endless loop). The program stops, the terminal shows the error, and `mcc` exits with code 3.
+Division or remainder by zero, programs running more than 5,000,000 steps (an endless loop) or printing more than 100,000 characters, and input problems: no more input when the program wants to read, or a word that is not a valid number (`abc` for an int). The program stops, the terminal shows the error, and `mcc` exits with code 3.
+
+**Q: Where does the input come from?**
+From standard input. On the command line you can type it, or use `mcc --run prog.c < input.txt`. On the web page, the text of the **Input** box is sent with the code and given to the program as its standard input before it runs (so the terminal is not interactive while the program runs; online judges work the same way).
 
 **Q: Why does the same value print differently per language?**
 Each language formats output differently: C `printf("%f")` gives `2.500000`, C++ `cout` gives `2.5` and prints bools as `1`, Java prints `25.0` and `true`. The interpreter follows the selected language.
@@ -211,7 +220,10 @@ No. The page sends the code to `web/server.py`, which saves it to a temporary fi
 With regular expressions on the compiler's fixed output format: section headers `========== X ==========`, error lines `Line N: Phase error: ...`, token lines, table rows.
 
 **Q: Is it safe?**
-It only listens on 127.0.0.1, limits code size, stops the compiler after 10 s, and only serves files from `web/public/`. Under XAMPP, Apache serves the page and `api/compile.php` does the same job as the Python server.
+On a PC it only listens on 127.0.0.1. It limits code and input size, stops the compiler after 10 s, only serves files from `web/public/`, and our programs cannot touch files or the system (the interpreter only knows variables, input and output). On Render it runs inside a Docker container as a normal (non-root) user.
+
+**Q: How is the website put online?**
+With Docker on Render. The `Dockerfile` describes a small Linux machine: it installs Flex, Bison and GCC, builds the compiler with `make`, runs all tests (a failing test stops the deployment), and starts `web/server.py` on the port Render gives (`HOST=0.0.0.0`, `PORT`). `render.yaml` tells Render to build that Dockerfile; Render rebuilds the site after every push to GitHub. GitHub Actions builds and tests on Linux after every push too.
 
 **Q: How is the code coloured?**
 A transparent textarea lies on top of a `<pre>` with coloured spans, made by a small JavaScript regex. It is only for display; the real lexer is `lexer.l`.

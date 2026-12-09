@@ -122,26 +122,61 @@ See the tables in `DECISIONS.md` ("Type rules"). In short: arithmetic on numbers
 
 ## 5. Multi-language extension (C, C++, Java)
 
-The same lexer and grammar accept all four languages. All of them are written like the manual's sample program: `program → item_list`, with no `#include`, `main()` or `class`. Additional tokens: `double boolean printf cout endl System out println`, string literals `"..."`, and the symbols `<< , .`.
+The same lexer and grammar accept all four languages. A program can be written like the manual's sample (statements from top to bottom) **or** like a normal C, C++ or Java program: `#include`, `using namespace std;`, `int main()`, `import` and a Java `class` are **optional**.
 
-Additional productions (the core rules above are shared by all languages):
+Additional tokens: `double boolean void return printf cout endl System out println read scanf cin Scanner new in nextInt nextDouble nextBoolean main std using namespace public class static String import`, string literals `"..."`, `#include <header>` (one token, `HEADER`), and the symbols `<< >> :: & [ ] , .`.
+
+Additional productions (the core rules in §2 are shared by all languages):
 
 ```
+program        → top_list
+top_list       → top_list top_item | ε
+top_item       → item
+               | HEADER                                         C, C++
+               | 'using' 'namespace' 'std' ';'                  C++
+               | 'import' import_path ';'                       Java
+               | main_function                                  C, C++
+               | java_class                                     Java
+import_path    → ID | import_path '.' ID | import_path '.' 'Scanner' | import_path '.' '*'
+main_function  → type 'main' '(' ')' block
+               | type 'main' '(' 'void' ')' block
+java_class     → 'public' 'class' ID '{' java_main '}'
+               | 'class' ID '{' java_main '}'
+java_main      → 'public' 'static' 'void' 'main' '(' 'String' '[' ']' ID ')' block
+
 type           → 'int' | 'float' | 'bool' | 'double' | 'boolean'
-                                       ('float', 'bool': MiniLang, C, C++   'double', 'boolean': Java)
+                                ('float', 'bool': MiniLang, C, C++   'double', 'boolean': Java)
+declaration    → ...                                            (shared rules)
+               | 'Scanner' ID '=' 'new' 'Scanner' '(' 'System' '.' 'in' ')' ';'      Java
 
 statement      → ...                                            (shared rules)
+               | 'return' expr ';'                              C, C++
+               | 'return' ';'                                   Java
                | 'print' expr ';'                               MiniLang
                | 'printf' '(' STRING ')' ';'                    C
-               | 'printf' '(' STRING ',' expr ')' ';'           C
+               | 'printf' '(' STRING printf_args ')' ';'        C
                | 'cout' output_list ';'                         C++
+               | 'std' '::' 'cout' output_list ';'              C++
                | 'System' '.' 'out' '.' 'println' '(' ')' ';'                Java
                | 'System' '.' 'out' '.' 'println' '(' print_value ')' ';'    Java
                | 'System' '.' 'out' '.' 'print' '(' print_value ')' ';'      Java
+               | 'read' read_list ';'                           MiniLang
+               | 'scanf' '(' STRING scanf_args ')' ';'          C
+               | 'cin' cin_list ';'                             C++
+               | 'std' '::' 'cin' cin_list ';'                  C++
 
+printf_args    → ',' expr | printf_args ',' expr
 output_list    → '<<' output_item | output_list '<<' output_item
-output_item    → expr | STRING | 'endl'
+output_item    → expr | STRING | 'endl' | 'std' '::' 'endl'
 print_value    → expr | STRING
+read_list      → ID | read_list ',' ID
+scanf_args     → ',' '&' ID | scanf_args ',' '&' ID
+cin_list       → '>>' ID | cin_list '>>' ID
+
+expr           → ...                                            (shared rules)
+               | ID '.' 'nextInt' '(' ')'                       Java
+               | ID '.' 'nextDouble' '(' ')'                    Java
+               | ID '.' 'nextBoolean' '(' ')'                   Java
 ```
 
-The grammar describes the **union** of the four languages. Which productions a program may use is decided by the language checker (`src/language/language.c`), called from the actions of these rules. The language annotations on the right are enforced there, not by the grammar. Bison still reports **0 conflicts**.
+The grammar describes the **union** of the four languages. Which productions a program may use is decided by the language checker (`src/language/language.c`), called from the actions of these rules. The language annotations on the right are enforced there, not by the grammar. After parsing, `language_check_structure()` checks the program's shape: when a program has a `main()` (or a Java class), all statements must be inside it; C and C++ may still declare global variables outside it. Bison still reports **0 conflicts**.

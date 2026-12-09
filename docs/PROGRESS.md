@@ -9,10 +9,11 @@ _Last updated: 2026-11-26_
 | Manual analysed → `docs/REQUIREMENTS.md` | done |
 | Lexer, parser, AST, symbol table, semantic analyzer, TAC generator (MiniLang = manual §5) | done |
 | Extension: C, C++, Java through the same lexer/parser, limited to manual §5 (no headers, no main/class); language checker with "looks like" hint | done |
-| Web version "Vibe Compilers" with output terminal: Python (`make web`) or XAMPP (`docs/XAMPP.md`, zip via `make dist`) | Python: tested in a browser; XAMPP/PHP: not tested here (no PHP on this PC) |
+| Web version "Vibe Compilers" with Input box and output terminal; online on Render via Docker (`Dockerfile`, `render.yaml`) | tested in a browser on Windows; Render deployment done by the team |
+| Input in all languages (`read`, `scanf`, `cin`, `Scanner`), `printf` with many values, optional `#include` / `main()` / Java class | done |
 | Run programs: `mcc --run` (interpreter for the checked AST) | done |
 | Build: `make`, `build_windows.bat`; Makefile also targets Linux | done (Linux not tested here) |
-| Tests: 43 programs with expected output, `make test` | 43 / 43 pass |
+| Tests: 59 programs with expected output, `make test` | 59 / 59 pass |
 | README, REPORT (incl. chapter 10A), GRAMMAR, DECISIONS, DEMO, VIVA_PREP, GIT_PLAN | done |
 | Bonus: GUI (web), unary minus, Graphviz `--dot`, improved error hints | done |
 

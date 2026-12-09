@@ -143,3 +143,6 @@ The team asked for: a **web compiler** supporting **C, C++ and Java**, each with
 | E5 | Tests for each language and for wrong-language compiling | ✅ 18 extra tests |
 | E6 | Output terminal in the web version (programs are run) | ✅ `--run` + terminal, 6 tests |
 | E7 | Product name "Vibe Compilers" | ✅ |
+| E8 | Input in every language (`read`, `scanf`, `cin`, `Scanner`) and an Input box on the web page | ✅ |
+| E9 | `printf` with many values; `#include`, `main()`, Java class optional | ✅ |
+| E10 | Online on Render via Docker (XAMPP dropped) | ✅ files ready (`Dockerfile`, `render.yaml`); deployed by the team |

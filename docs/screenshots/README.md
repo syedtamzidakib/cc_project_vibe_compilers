@@ -5,7 +5,7 @@ These must be real screenshots taken by the team. Save them in this folder with 
 | File | What to capture | Command (PowerShell, project folder) |
 |---|---|---|
 | `01_build.png` | Successful build, no warnings | `make clean` then `make` |
-| `02_tests.png` | Test suite: 43 / 43 passed | `make test` |
+| `02_tests.png` | Test suite: 59 / 59 passed | `make test` |
 | `03_tokens.png` | Token stream | `.\mcc.exe --tokens examples\mini\sample.mc` (top part) |
 | `04_ast.png` | AST of the sample program | `.\mcc.exe examples\mini\sample.mc` (AST section) |
 | `05_symbol_table_tac.png` | Symbol table and TAC | same run, bottom part |
